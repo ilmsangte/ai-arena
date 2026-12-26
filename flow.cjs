@@ -19,7 +19,7 @@ await p.waitForSelector('aside')
 assert.equal(await p.locator('.models .answer').count(),18)
 console.log(await p.innerText('aside'))
 await snap('detail')
-await p.click('aside a');await p.waitForSelector('#make:enabled')
+await p.click('aside a.primary');await p.waitForSelector('#make:enabled')
 if(name==='reader'){await p.fill('#channel','AI Arena Studio');await p.setInputFiles('#icon','logo.png');await p.waitForSelector('#make:enabled');await p.selectOption('#layout','1')}
 else assert.equal(await p.inputValue('#channel'),'AI Arena Studio')
 if(name==='voice')await p.selectOption('#layout','2')
