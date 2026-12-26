@@ -1,10 +1,20 @@
 import {tally} from './rank.js'
-const $=s=>document.querySelector(s),main=$('main'),params=new URLSearchParams(location.search),page=params.get('page')||'home'
+const $=s=>document.querySelector(s),main=$('main'),params=new URLSearchParams(location.search),route=location.pathname.split('/'),categoryId=route[1]==='categories'?route[2]:null,page=route[1]==='questions'?'detail':categoryId||route[1]==='explore'?'explore':params.get('page')||'home'
+const original=(path,text)=>'<a class="origin" target="_blank" rel="noopener noreferrer" href="https://www.genrank.com/'+path+'">'+esc(text)+'</a>'
+const questionSource=q=>original('ko-kr/q/'+encodeURIComponent(q.slug),'GenRank.com')
+const categorySource=id=>original('ko-kr/c/'+encodeURIComponent(id),'카테고리 원문')
+function brand(a,q){
+ const path=a.slug?encodeURIComponent(a.slug):brands[a.id||a.key]?.split('/').pop()
+ return path?original('ko-kr/e/'+path,a.name):esc(a.name)
+}
+const sources=(q,type)=>questionSource(q)+(type==='market'? ' · '+original('en-us/q/'+encodeURIComponent(q.slug.replace(/-ko$/,'')),'북미 질문 원문'):'')
+let brands={}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const labels={products:'제품',software:'소프트웨어',content:'콘텐츠'}
 const paths=['M3 10 12 3l9 7v11h-6v-7H9v7H3Z','M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4m-9 2v4','M9 5l7 7-7 7']
 const svg=i=>'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
-document.querySelectorAll('nav a').forEach((a,i)=>{a.insertAdjacentHTML('afterbegin',svg(i));if(i===(page==='home'?0:page==='settings'?2:1))a.className='active'})
+if(!['home','explore'].includes(page))document.body.classList.remove('home')
+document.querySelectorAll('nav a').forEach((a,i)=>{a.classList.remove('active');a.insertAdjacentHTML('afterbegin',svg(i));if(i===(page==='home'?0:page==='settings'?2:1))a.className='active'})
 function art(id){
  const shapes={
  all:'<rect x="10" y="9" width="26" height="26" rx="8"/><rect x="42" y="9" width="26" height="26" rx="8"/><rect x="10" y="41" width="26" height="26" rx="8"/><rect x="42" y="41" width="26" height="26" rx="8"/>',
@@ -14,72 +24,121 @@ function art(id){
  const colors={all:['#b997ff','#6124ed'],products:['#ffdf75','#ff8626'],software:['#83eaff','#3169ef'],content:['#ffaccb','#f13d72']}[id]
  return `<svg class="art" viewBox="0 0 78 80"><defs><linearGradient id="${id}" x2=".3" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs><g transform="rotate(-9 39 40)" fill="url(#${id})">${shapes[id]}</g></svg>`
 }
-function home(data){
+const makeUrl=q=>'/?page=make&slug='+encodeURIComponent(q.slug)
+const poster=q=>'<img class="portrait" width="405" height="720" loading="lazy" src="/media/'+encodeURIComponent(q.slug)+'.jpg" alt="'+esc(q.question)+' 영상 미리보기">'
+function showcase(data){
+ const q=data.items.find(x=>x.slug==='e-readers-overall-ko')
+ return `<section class="show wrap"><div class="intro"><span class="eyebrow">AI ARENA　/　SHORTS STUDIO</span><h1>오늘 올릴 쇼츠,<br>질문 하나로 완성하세요.</h1><p>AI 6곳의 실제 답변에서 영상 소재를 자동으로 찾습니다.<br>채널 디자인만 고르면 편집 없이 20초 MP4가 완성돼요.</p>
+ <div class="actions"><a class="create" href="${q?.ready?makeUrl(q):'/explore'}">▶　영상 만들기</a><a href="/media/sample.mp4" download="AI-Arena-sample.mp4">↓　샘플 MP4 저장</a></div>
+ <div class="sampleInfo">전자책 리더기 편 · 1080 × 1920 · 2.8 MB　${q?questionSource(q):''}</div></div>
+ <div class="screen"><video muted autoplay loop controls playsinline preload="metadata" poster="/media/sample.jpg" aria-label="전자책 리더기 쇼츠 실제 출력 예시" src="/media/sample.mp4"></video><button hidden class="watch">▶ 샘플 재생</button></div></section>`
+}
+function home(data){ let cat=categoryId||params.get('cat')||'all'
  document.body.classList.add('home')
- main.innerHTML=`<div class="hero"><div class="wrap"><h1>${page==='home'?'질문 하나면, 쇼츠 하나.':'질문 탐색'}</h1><p>AI 6곳의 실제 답변을 나만의 쇼츠로 만들어 보세요.</p></div></div>
- <div class="sheet"><div class="wrap">${page==='home'?'<section id="discover"></section>':''}<div class="search"><input type="search" placeholder="궁금한 주제나 질문을 검색하세요" aria-label="질문 검색"><button aria-label="검색">${svg(1)}</button></div>
- <div class="cats">${[{id:'all',name:'전체'},...data.categories].map(({id,name})=>`<button data-id="${id}" title="${esc(name)}">${art(id)}<span>${labels[id]||'전체'}<small>${data.items.filter(q=>id==='all'||q.category===id).length}개 질문</small></span></button>`).join('')}</div>
- <div class="line"><h2>질문 랭킹 <em></em></h2><small>한국판 · ${data.week}</small></div><p id="basis"></p><div id="list"></div></div></div>`
+ if(!$('.sheet')||params.get("page")==='explore')main.innerHTML=`${page==='home'?showcase(data):`<div class="hero"><div class="wrap"><h1>${categoryId?esc(data.categories.find(c=>c.id===categoryId)?.name):'영상 소재 탐색'}</h1><p>질문을 골라 내 채널의 쇼츠로 만들어 보세요.</p></div></div>`}<div class="sheet"><div class="wrap">${page==='home'?'<section id="discover"></section>':''}<div class="search"><input type="search" placeholder="궁금한 주제나 질문을 검색하세요" aria-label="질문 검색"><button aria-label="검색">${svg(1)}</button></div>
+ <div class="cats">${[{id:'all',name:'전체'},...data.categories].map(({id,name})=>`<a href="${id==='all'?'/explore':'/categories/'+id}" data-id="${id}" title="${esc(name)}">${art(id)}<span>${labels[id]||'전체'}<small>${data.items.filter(q=>id==='all'||q.category===id).length}개 질문</small></span></a>`).join('')}</div>
+ <div class="line"><h2>인기 영상 소재 <em></em></h2><small>한국판 · ${data.week}</small></div><p id="basis"></p><div class="sourceLinks">${data.categories.filter(c=>cat==='all'||c.id===cat).map(c=>original('ko-kr/c/'+c.id,labels[c.id]+' 원문')).join('')}</div><div id="list"></div></div></div>`
  discovery(data)
+ if(typeof window!=='undefined'&&$('.screen video')){
+ const v=$('.screen video'),btn=$('.watch')
+ v.muted=true
+ v.onplaying=()=>btn.hidden=true
+ v.onerror=()=>{btn.hidden=false;btn.textContent='재생 다시 시도'}
+ const play=()=>v.play().catch(()=>btn.hidden=false)
+ btn.onclick=()=>{if(v.error)v.load();play()}
+ play()
+ }
  const input=$('.search input')
- input.value=params.get('q')||''
- let cat=params.get('cat')||'all'
+ input.value=input.value||params.get('q')||''
+
  function draw(){
  const url=new URL(location.href)
- url.searchParams.set('cat',cat);url.searchParams.set('q',input.value);history.replaceState(null,'',url)
- document.querySelectorAll('.cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===cat))
+ if(input.value)url.searchParams.set('q',input.value);else url.searchParams.delete('q');history.replaceState(null,'',url)
+ document.querySelectorAll('.cats a').forEach(b=>b.setAttribute('aria-current',b.dataset.id===cat))
  const shown=data.items.filter(q=>(cat==='all'||q.category===cat)&&q.question.toLowerCase().replaceAll(' ','').includes(input.value.toLowerCase().replaceAll(' ',''))).sort((a,b)=>Number(b.ready)-Number(a.ready)||(cat==='all'?0:b.score-a.score)||a.question.localeCompare(b.question,'ko'))
  $('em').textContent=shown.length
- $('#basis').textContent=cat==='all'?'제작 가능 질문 우선 · 가나다순. GenRank 질문 점수는 분야별로 해석해 주세요.':'제작 가능 질문 우선 · GenRank 질문 점수순 · 동점은 가나다순'
- $('#list').innerHTML=shown.map(q=>`<a class="row" href="/?page=detail&slug=${encodeURIComponent(q.slug)}"><span class="tag ${q.category}">${labels[q.category]}</span><strong>${esc(q.question)}</strong><small>AI ${q.count}/6</small><b>${q.score??'–'}점</b><span class="ready">${q.ready?'제작 가능':'데이터 부족'}</span>${svg(3)}</a>`).join('')||'<section class="panel">검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</section>'
+ $('#basis').textContent=cat==='all'?'제작 가능 소재 우선 · 가나다순. 점수는 GenRank의 분야 내 질문 점수이며 실제 조회수가 아닙니다.':'제작 가능 질문 우선 · GenRank 질문 점수순 · 동점은 가나다순'
+ $('#list').innerHTML=shown.map(q=>`<div class="listing"><a class="row" href="/questions/${encodeURIComponent(q.slug)}"><span class="tag ${q.category}">${labels[q.category]}</span><strong>${esc(q.question)}</strong><small>AI ${q.count}/6</small><b>${q.score??'–'}점</b><span class="ready">${q.ready?'제작 가능':'데이터 부족'}</span>${svg(3)}</a>${questionSource(q)}</div>`).join('')||'<section class="panel">검색 결과가 없습니다. 다른 키워드로 검색해 보세요. <a class="origin" href="/explore">전체 질문 보기</a></section>'
  }
  input.oninput=draw;$('.search button').onclick=()=>{draw();input.focus()}
- document.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.id;draw()})
+ document.querySelectorAll('.cats a').forEach(b=>b.onclick=()=>{if(input.value)b.search='?q='+encodeURIComponent(input.value)})
  draw()
 }
 function detail(q,category){
  const top=q.ready?tally(q.rows):[]
  const dates=q.rows.map(r=>Date.parse(r.date)).filter(Number.isFinite);const measured=dates.length?new Date(Math.max(...dates)+32400000).toISOString().slice(0,10):'일자 미확인'
- main.innerHTML=`<div class="wrap inner"><a href="/?page=explore" id="back">‹　질문 탐색</a><h1>${esc(q.question)}</h1>
- <p>${esc(category.name)}　·　GenRank 질문 점수 ${q.score??'–'}점　·　수집 ${measured} KST</p><span class="credit">데이터 출처: <a href="https://www.genrank.com/">GenRank.com</a></span>
- <div class="detail"><div><h2>AI별 추천 TOP 3</h2><div class="models">${q.rows.map((r,i)=>`<section class="panel"><h3><i class="m${i}">${['✳','✦','◎','G','N','N'][i]}</i>${esc(r.name)}</h3>${r.answers.map(a=>`<div class="answer"><b>${a.rank}</b>${esc(a.name)}</div>`).join('')}</section>`).join('')}</div></div>
- <aside class="panel"><h2>종합 순위</h2><p><span class="credit">데이터 출처: <a href="https://www.genrank.com/">GenRank.com</a></span> · AI Arena 자체 집계</p>
- ${top.map(t=>`<div class="answer"><b>${top.filter(v=>v.place===t.place).length>1?'공동 ':''}${t.place}위</b>${esc(t.name)}<strong>${t.score}점</strong></div>`).join('')}
+ main.innerHTML=`<div class="wrap inner"><a href="/explore" id="back">‹　영상 소재 탐색</a><section class="plan panel">${poster(q)}<div><b>영상 기획서　/　20초</b><h1>${esc(q.question)}</h1><p>AI 6곳의 추천 순위를 순서대로 공개하고 자체 집계 결과를 보여줍니다.</p>${q.ready?'<a class="primary" href="'+makeUrl(q)+'">이 소재로 영상 만들기</a><button class="origin" id="samplePlan">▶ 영상 미리보기</button>':'현재 자료로는 제작할 수 없습니다.'}</div></section>
+ <div hidden id="inlinePlan"></div><p>${esc(category.name)}　·　GenRank 질문 점수 ${q.score??'–'}점　·　수집 ${measured} KST</p><span class="credit">데이터 출처: ${questionSource(q)}</span> · ${categorySource(category.id)}<p class="legend">↗ 표시가 있는 대상은 브랜드 페이지로 연결됩니다. 그 외 대상은 질문 원문에서 확인하세요.</p>
+ <div class="detail"><div><h2>AI별 추천 TOP 3</h2><div class="models">${q.rows.map((r,i)=>`<section class="panel"><h3><i class="m${i}">${['✳','✦','◎','G','N','N'][i]}</i>${esc(r.name)}</h3>${r.answers.map(a=>`<div class="answer"><b>${a.rank}</b>${brand(a,q)}</div>`).join('')}</section>`).join('')}</div></div>
+ <aside class="panel"><h2>종합 순위</h2><p><span class="credit">데이터 출처: ${questionSource(q)}</span> · AI Arena 자체 집계</p>
+ ${top.map(t=>`<div class="answer"><b>${top.filter(v=>v.place===t.place).length>1?'공동 ':''}${t.place}위</b>${brand(t,q)}<strong>${t.score}점</strong></div>`).join('')}
  <p>AI별 1위 3점, 2위 2점, 3위 1점 합산</p><hr><h3>영상 구성 · 20초</h3><p>질문 공개 → AI별 1·2·3위 순차 공개 → 최종 순위</p>
  ${q.ready?`<a class="primary" href="/?page=make&slug=${encodeURIComponent(q.slug)}">영상 만들기</a>`:'데이터 부족으로 제작할 수 없습니다.'}</aside></div></div>`
- if(document.referrer.startsWith(location.origin+'/')&&!document.referrer.includes('slug='))$('#back').onclick=e=>{e.preventDefault();history.back()}
+ if(q.ready){
+ const open=$('#samplePlan')
+ open.onclick=async()=>{
+ if(!$('#inlinePlan canvas')){
+ $('#inlinePlan').innerHTML=$('#studio').innerHTML
+ try{await (await import('/app.js')).init(q)}catch{$('#inlinePlan').textContent='미리보기를 열지 못했습니다. 최신 Chrome에서 다시 시도해 주세요.';return}
+ }
+ const panel=$('#inlinePlan')
+ panel.hidden=!panel.hidden
+ open.textContent=panel.hidden?'▶ 영상 미리보기':'미리보기 닫기'
+ if(!panel.hidden){if($('#play').textContent.includes('재생'))$('#play').click();panel.scrollIntoView({block:'center'})}
+ else if($('#play').textContent.includes('정지'))$('#play').click()
+ }
+ }
+ if(document.referrer?.startsWith(location.origin+'/')&&!document.referrer.includes('slug=')&&!document.referrer.includes('/questions/'))$('#back').onclick=e=>{e.preventDefault();history.back()}
 }
 async function load(){
- let slug=params.get('slug')
- const get=async suffix=>{const r=await fetch('/catalog'+suffix);if(!r.ok)throw Error();return r.json()}
+ if(page==='make'||page==='settings'){main.innerHTML='<div class="wrap panel" role="status">영상 편집기 준비 중…</div>'}
+ let slug=page==='detail'&&route[2]?route[2]:params.get('slug')
+ let loaded;const get=async suffix=>{if(loaded)return loaded;
+ const r=await fetch('/catalog.json',{signal:AbortSignal.timeout(12000)})
+ if(r.status===429)throw Error('limit')
+ if(!r.ok)throw Error('offline')
+ const d=await r.json()
+ if(!d.items?.length||!d.categories?.length)throw Error('missing')
+ loaded=d;brands=d.brands||{}
+ return d
+ }
+ if(page==='detail'&&params.has('slug')&&!params.get('slug'))throw Error('missing')
+ if(!slug&&['make','detail'].includes(page))throw Error('missing')
  if(!slug){
  const data=await get('')
  if(page!=='settings')return home(data)
  slug=data.items.find(x=>x.ready).slug
  }
  const d=await get('?slug='+encodeURIComponent(slug)),q=d.items.find(x=>x.slug===slug)
- if(!q)throw Error()
- if(page==='detail'||!q.ready){detail(q,d.categories.find(c=>c.id===q.category));return evidence(q,d)}
- main.innerHTML=`<div class="wrap inner"><a href="/?page=detail&slug=${encodeURIComponent(slug)}">‹　질문 상세</a><h1>${page==='settings'?'기본 영상 설정':esc(q.question)}</h1>${page==='settings'?'<p>미리보기 질문 · '+esc(q.question)+'</p>':''}${$('#studio').innerHTML}</div>`
+ if(!q||!q.rows?.length||q.rows.some(r=>!Array.isArray(r.answers)))throw Error('missing')
+ if(!q.ready||page==='detail'){detail(q,d.categories.find(c=>c.id===q.category));return evidence(q,d)}
+ main.innerHTML=`<div class="wrap inner"><a href="/?page=detail&slug=${encodeURIComponent(slug)}">‹　영상 기획서</a><h1>${page==='settings'?'기본 영상 설정':esc(q.question)}</h1>${page==='settings'?'<p>미리보기 질문 · '+esc(q.question)+'</p>':''}${$('#studio').innerHTML}<p>데이터 출처: ${questionSource(q)} · ${categorySource(q.category)}</p></div>`
  await (await import('/app.js')).init(q)
 }
-load().catch(e=>{console.error(e);main.innerHTML='<div class="wrap inner">질문을 불러올 수 없습니다. <a href="/">홈으로 돌아가기</a></div>'})
+if(typeof window!=='undefined'){
+const timer=setTimeout(()=>main.insertAdjacentHTML('afterbegin','<p id="slow" class="wrap panel" role="status">데이터를 불러오는 중입니다. 연결이 느리면 잠시 기다려 주세요.</p>'),1200)
+load().then(()=>document.body.dataset.ready='true').catch(e=>{
+ const msg=e.message==='limit'?'요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':e.message==='missing'?'해당 질문 데이터가 없습니다. 질문 목록에서 다른 주제를 선택해 주세요.':e.name==='TimeoutError'?'응답이 지연되고 있습니다. 네트워크 연결을 확인해 주세요.':'데이터를 불러오지 못했습니다. 연결 상태를 확인해 주세요.'
+ main.innerHTML='<div class="wrap inner"><section class="panel" role="alert"><h2>'+msg+'</h2><button class="primary">다시 시도</button><a class="origin" href="/explore">질문 탐색</a></section></div>'
+ $('main button').onclick=()=>location.reload()
+}).finally(()=>{clearTimeout(timer);$('#slow')?.remove()})
+}
 function discovery(data){
  const host=$('#discover')
  if(!host)return
  const types={conflict:'AI 의견 충돌',change:'순위 급변',unity:'AI 만장일치',market:'국가별 차이'}
  function show(type){
- const list=data.discoveries?.[type]||[]
+ const list=(data.discoveries?.[type]||[]).filter(x=>data.items.some(q=>q.slug===x.slug&&q.ready))
  host.innerHTML=`<div class="line"><h2>이번 주 발견된 콘텐츠</h2><small>${data.week} 기준</small></div><span class="credit">데이터 출처: <a href="https://www.genrank.com/">GenRank.com</a></span>
  <div class="tabs">${Object.entries(types).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===type}">${v}</button>`).join('')}</div>
- <div class="picks">${list.map((x,i)=>`<a class="panel pick" href="/?page=detail&slug=${encodeURIComponent(x.slug)}&type=${type}"><div class="line"><b>0${i+1}　${labels[x.category]}</b><small>제작 가능</small></div><h3>${esc(x.question)}</h3><p>${esc(x.reason)}</p><strong>${esc(x.metric)}</strong><small>${esc(x.dates)}</small></a>`).join('')||'<p>비교할 수 있는 데이터가 아직 없습니다.</p>'}</div>
+ <div class="picks">${list.map((x,i)=>`<div class="panel pick"><a class="pickMain" href="/questions/${encodeURIComponent(x.slug)}?type=${type}">${poster(x)}<div class="pickText"><b>${types[type]} · ${labels[x.category]}</b><h3>${esc(x.question)}</h3><p>${esc(x.reason)}</p><strong>${esc(x.metric)}</strong><small>${esc(x.dates)}</small></div></a><a class="primary" href="${makeUrl(x)}">제작 가능 · 영상 만들기　→</a><div class="pickSource">${sources(x,type)}</div></div>`).join('')||'<p>비교할 수 있는 데이터가 아직 없습니다. <a href="/explore" class="origin">전체 질문 보기</a></p>'}</div>
  <p>AI Arena 영상 소재 적합도순${['change','market'].includes(type)?' · 영상은 한국 최신 회차의 기본 형식으로 제작됩니다.':''}</p>`
  host.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.tab))
  }
  show('conflict')
 }
 function evidence(q,data){
- const x=data.discoveries?.[params.get('type')]?.find(v=>v.slug===q.slug)
+ const type=params.get('type')||Object.keys(data.discoveries||{}).find(k=>data.discoveries[k].some(v=>v.slug===q.slug));const x=data.discoveries?.[type]?.find(v=>v.slug===q.slug)
  if(!x)return
- $('.detail').insertAdjacentHTML('beforebegin',`<section class="panel evidence"><h3>추천 근거 · AI Arena 소재 적합도 ${x.score}점</h3><strong>${esc(x.reason)}</strong><p>${esc(x.metric)}</p>${x.evidence.map(v=>'<p>'+esc(v)+'</p>').join('')}${x.comparison?'<b>비교는 AI Arena 자체 집계 기준입니다. 영상에는 한국 최신 회차만 담깁니다.</b>':''}</section>`)
+ $('.detail').insertAdjacentHTML('beforebegin',`<section class="panel evidence"><h3>추천 근거 · AI Arena 소재 적합도 ${x.score}점</h3><strong>${esc(x.reason)}</strong><div>분석 원문 · ${sources(q,type)}</div><p>${esc(x.metric)}</p>${x.evidence.map(v=>'<p>'+esc(v)+'</p>').join('')}${x.comparison?'<b>비교는 AI Arena 자체 집계 기준입니다. 영상에는 한국 최신 회차만 담깁니다.</b>':''}</section>`)
 }

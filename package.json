@@ -10,6 +10,12 @@
     "discover": "node discover.cjs",
     "compare": "node compare.cjs",
     "build": "node build.cjs",
-    "snapshot": "node build.cjs --snapshot"
+    "snapshot": "node build.cjs --snapshot",
+    "prestart": "npm run build"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "linkedom": "^0.18.15",
+    "pretendard": "^1.3.9"
   }
 }

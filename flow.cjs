@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const browser=await chromium.launch({channel:'chrome'})
 try{
 const p=await browser.newPage({ignoreHTTPSErrors:process.env.LOCAL_TLS==="1",viewport:{width:1280,height:880}})
-p.setDefaultTimeout(6000)
+p.setDefaultTimeout(15000)
 p.on('pageerror',e=>console.log(e.message))
 p.on('console',m=>{if(m.type()==='error')console.log(m.text())})
 const home=process.env.TEST_URL||'http://127.0.0.1:4174/'

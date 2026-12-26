@@ -22,3 +22,6 @@ verify.cjs
 Thumbs.db
 
 /demo/
+!media/sample.mp4
+!docs/*.png
+!media/walkthrough.mp4

@@ -1,21 +1,21 @@
-const fs=require('fs')
-const files=new Map(Object.entries({'/':'index.html','/app.js':'app.js','/ui.js':'ui.js','/style.css':'style.css','/rank.js':'rank.js','/b.js':'node_modules/mediabunny/dist/bundles/mediabunny.min.mjs'}))
-require('http').createServer((req,res)=>{
- const path=new URL(req.url,'http://localhost').pathname
+const fs=require('fs'),http=require('http'),path=require('path')
+const types={'.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html; charset=utf-8','.xml':'application/xml','.txt':'text/plain','.jpg':'image/jpeg','.mp4':'video/mp4'}
+const dir=path.resolve('dist')
+http.createServer((req,res)=>{
+ const url=new URL(req.url,'http://localhost')
+ let name=url.pathname.slice(1)
+ if(!/^[a-zA-Z0-9_.\/-]*$/.test(name)||name.includes('..')||name.startsWith('/'))return res.writeHead(400).end()
+ if(!path.extname(name))name=name.replace(/\/$/,'')+(name?'/':'')+'index.html'
+ const file=path.join(dir,name)
+ if(!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404,{'Content-Type':types['.html']}).end('<a href="/explore">영상 소재 탐색으로 돌아가기</a>')
+ const size=fs.statSync(file).size,range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/)
+ const start=Number(range?.[1]||0),end=Math.min(size-1,Number(range?.[2]||size-1))
+ if(start>end)return res.writeHead(416).end()
+ res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream')
  res.setHeader('Cache-Control','no-store')
- res.setHeader('X-Content-Type-Options','nosniff')
- if(path==='/favicon.ico')return res.writeHead(204).end()
- if(path==='/catalog'){
-  res.setHeader('Content-Type','application/json')
-  try{
-   const data=JSON.parse(fs.readFileSync(fs.existsSync('.cache/catalog.json')?'.cache/catalog.json':'snapshot.json'))
-   const slug=new URL(req.url,'http://localhost').searchParams.get('slug')
-   if(slug)data.items=data.items.filter(q=>q.slug===slug)
-   else data.items=data.items.map(({rows,...q})=>q)
-   return res.end(JSON.stringify(data))
-  }catch{return res.writeHead(503).end('{}')}
- }
- if(!files.has(path))return res.writeHead(404).end()
- res.setHeader('Content-Type',path==='/'?'text/html; charset=utf-8':path.endsWith('.css')?'text/css':'text/javascript')
- fs.createReadStream(files.get(path)).on('error',()=>res.destroy()).pipe(res)
-}).listen(4174,'127.0.0.1',()=>console.log('http://127.0.0.1:4174'))
+ res.setHeader('Accept-Ranges','bytes')
+ if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+size)
+ res.writeHead(range?206:200,{'Content-Length':end-start+1})
+ if(req.method==='HEAD')return res.end()
+ fs.createReadStream(file,{start,end}).on('error',()=>res.destroy()).pipe(res)
+}).listen(Number(process.env.PORT||4174),'127.0.0.1',()=>console.log('AI Arena ready'))

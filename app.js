@@ -120,7 +120,7 @@ $('#icon').onchange=async e=>{
  try{const next=await createImageBitmap(f),m=Math.min(next.width,next.height)
  icon=document.createElement('canvas');icon.width=icon.height=256
  icon.getContext('2d').drawImage(next,(next.width-m)/2,(next.height-m)/2,m,m,0,0,256,256)
- next.close();prefs.icon=icon.toDataURL();persist()}catch{status.textContent='이미지를 읽지 못했습니다.'}finally{make.disabled=false;$('fieldset').disabled=false}
+ next.close();prefs.icon=icon.toDataURL();persist()}catch{status.textContent='이미지를 읽지 못했습니다.'}finally{make.disabled=!window.VideoEncoder||!window.AudioEncoder;$('fieldset').disabled=false}
 }
 make.onclick=async()=>{
  pause();reset();let output;status.textContent='영상 생성 준비 중'
@@ -145,5 +145,8 @@ make.onclick=async()=>{
  finally{controls.forEach(x=>x.disabled=false)}
 }
 link.download='AI-Arena-'+data.slug+'.mp4';preview();make.disabled=false
-if(!window.VideoEncoder||!window.AudioEncoder)status.textContent='MP4 저장은 PC Chrome 또는 Edge를 이용해 주세요.'
+if(!window.VideoEncoder||!window.AudioEncoder){
+ status.textContent='이 브라우저는 MP4 인코딩을 지원하지 않습니다. 최신 PC Chrome 또는 Edge에서 열어 주세요.'
+ make.disabled=true;make.textContent='이 기기에서 저장 불가'
+}
 }

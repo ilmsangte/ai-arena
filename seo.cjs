@@ -1,0 +1,46 @@
+const fs=require('fs'),{parseHTML}=require('linkedom'),{createCanvas,GlobalFonts}=require('@napi-rs/canvas')
+GlobalFonts.registerFromPath('node_modules/pretendard/dist/public/static/Pretendard-Bold.otf','Arena')
+const base='https://ai-arena-genrank.vercel.app'
+function og(name,title,subtitle){
+ const g=createCanvas(1200,630),c=g.getContext('2d')
+ c.fillStyle='#5629db';c.fillRect(0,0,1200,630);c.fillStyle='#cbff85';c.font='46px Arena';c.fillText('AI Arena   /   SHORTS STUDIO',70,102)
+ c.fillStyle='white';c.font='78px Arena'
+ let lines=[''];for(const word of title.split(' ')){if(c.measureText(lines.at(-1)+word).width>1040)lines.push('');lines[lines.length-1]+=word+' '}
+ lines.forEach((l,i)=>c.fillText(l,70,310-44*(lines.length-1)+i*92,1050))
+ c.font='40px Arena';c.fillText(subtitle,70,492,1050);c.font='31px Arena';c.fillText('20초 MP4   ·   출처: GenRank.com',70,564)
+ fs.writeFileSync('dist/og/'+name+'.jpg',g.toBuffer('image/jpeg',90))
+}
+module.exports=function generate(data,tally){
+ const template=fs.readFileSync('index.html','utf8')
+ const ui=fs.readFileSync('ui.js','utf8').split('\n').slice(1).join('\n')
+ const render=new Function('window','document','location','history','tally','catalog',ui+`
+ brands=catalog.brands
+ if(page==='detail'){
+ const q=catalog.items.find(x=>x.slug===route[2]);detail(q,catalog.categories.find(x=>x.id===q.category));evidence(q,catalog)
+ }else home(catalog)
+ `)
+ const urls=[]
+ fs.mkdirSync('dist/og',{recursive:true})
+ function emit(path,id,title,description,subtitle){
+ const {document}=parseHTML(template)
+ render(undefined,document,new URL(base+path),{replaceState(){}},tally,data)
+ document.querySelectorAll('nav svg').forEach(el=>el.remove())
+ document.title=title+' | AI Arena'
+ document.querySelector('meta[name=description]').content=description
+ const canonical=base+path
+ const link=document.createElement('link');link.rel='canonical';link.href=canonical;document.head.appendChild(link)
+ for(const [key,value] of Object.entries({'og:type':'website','og:locale':'ko_KR','og:title':document.title,'og:description':description,'og:image':base+'/og/'+id+'.jpg','og:url':canonical,'twitter:card':'summary_large_image','twitter:title':document.title,'twitter:description':description,'twitter:image':base+'/og/'+id+'.jpg'})){
+ const tag=document.createElement('meta');tag.setAttribute(key.startsWith('og')?'property':'name',key);tag.content=value;document.head.appendChild(tag)}
+ og(id,title,subtitle)
+ fs.mkdirSync('dist'+path,{recursive:true})
+ fs.writeFileSync('dist'+path+(path==='/'?'':'/')+'index.html',document.toString())
+ urls.push(canonical)
+ }
+ emit('/','home','오늘 올릴 쇼츠, 질문 하나로 완성하세요.','실제 GenRank AI 답변에서 영상 소재를 발견하고 채널 디자인을 설정해 20초 세로 MP4를 만드세요. 완성된 샘플을 재생하고 저장할 수 있습니다.','AI 6곳의 답변으로 만드는 나만의 쇼츠')
+ emit('/explore','explore','쇼츠 영상 소재 탐색','제품, 소프트웨어, 콘텐츠 분야의 AI 추천 질문을 검색하고 20초 쇼츠 영상으로 제작하세요.','소재 검색부터 MP4 저장까지')
+ for(const cat of data.categories)emit('/categories/'+cat.id,cat.id,cat.name+' 쇼츠 소재',cat.name+' 분야의 GenRank 질문 '+data.items.filter(q=>q.category===cat.id).length+'개에서 영상 주제를 찾고 20초 MP4를 제작하세요.','AI 추천으로 영상 만들기')
+ for(const q of data.items)emit('/questions/'+q.slug,q.slug,q.question+' 쇼츠 만들기',q.question+' AI '+q.count+'곳의 추천과 자체 집계를 확인하고 20초 MP4를 만드세요. '+(q.ready?tally(q.rows).slice(0,3).map(t=>t.name).join(' · '):'').slice(0,86),'영상 기획서  /  '+q.week)
+ fs.writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
+ fs.writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n')
+ console.log(urls.length,'static pages')
+}
