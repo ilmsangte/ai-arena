@@ -41,9 +41,9 @@ function detail(q,category){
  const top=q.ready?tally(q.rows):[]
  const dates=q.rows.map(r=>Date.parse(r.date)).filter(Number.isFinite);const measured=dates.length?new Date(Math.max(...dates)+32400000).toISOString().slice(0,10):'일자 미확인'
  main.innerHTML=`<div class="wrap inner"><a href="/?page=explore" id="back">‹　질문 탐색</a><h1>${esc(q.question)}</h1>
- <p>${esc(category.name)}　·　GenRank 질문 점수 ${q.score??'–'}점　·　수집 ${measured} KST</p>
+ <p>${esc(category.name)}　·　GenRank 질문 점수 ${q.score??'–'}점　·　수집 ${measured} KST</p><span class="credit">데이터 출처: <a href="https://www.genrank.com/">GenRank.com</a></span>
  <div class="detail"><div><h2>AI별 추천 TOP 3</h2><div class="models">${q.rows.map((r,i)=>`<section class="panel"><h3><i class="m${i}">${['✳','✦','◎','G','N','N'][i]}</i>${esc(r.name)}</h3>${r.answers.map(a=>`<div class="answer"><b>${a.rank}</b>${esc(a.name)}</div>`).join('')}</section>`).join('')}</div></div>
- <aside class="panel"><h2>종합 순위</h2><p>AI Arena 자체 집계 · GenRank 공식 순위와 구분됩니다.</p>
+ <aside class="panel"><h2>종합 순위</h2><p><span class="credit">데이터 출처: <a href="https://www.genrank.com/">GenRank.com</a></span> · AI Arena 자체 집계</p>
  ${top.map(t=>`<div class="answer"><b>${top.filter(v=>v.place===t.place).length>1?'공동 ':''}${t.place}위</b>${esc(t.name)}<strong>${t.score}점</strong></div>`).join('')}
  <p>AI별 1위 3점, 2위 2점, 3위 1점 합산</p><hr><h3>영상 구성 · 20초</h3><p>질문 공개 → AI별 1·2·3위 순차 공개 → 최종 순위</p>
  ${q.ready?`<a class="primary" href="/?page=make&slug=${encodeURIComponent(q.slug)}">영상 만들기</a>`:'데이터 부족으로 제작할 수 없습니다.'}</aside></div></div>`
@@ -70,7 +70,7 @@ function discovery(data){
  const types={conflict:'AI 의견 충돌',change:'순위 급변',unity:'AI 만장일치',market:'국가별 차이'}
  function show(type){
  const list=data.discoveries?.[type]||[]
- host.innerHTML=`<div class="line"><h2>이번 주 발견된 콘텐츠</h2><small>${data.week} 기준</small></div>
+ host.innerHTML=`<div class="line"><h2>이번 주 발견된 콘텐츠</h2><small>${data.week} 기준</small></div><span class="credit">데이터 출처: <a href="https://www.genrank.com/">GenRank.com</a></span>
  <div class="tabs">${Object.entries(types).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===type}">${v}</button>`).join('')}</div>
  <div class="picks">${list.map((x,i)=>`<a class="panel pick" href="/?page=detail&slug=${encodeURIComponent(x.slug)}&type=${type}"><div class="line"><b>0${i+1}　${labels[x.category]}</b><small>제작 가능</small></div><h3>${esc(x.question)}</h3><p>${esc(x.reason)}</p><strong>${esc(x.metric)}</strong><small>${esc(x.dates)}</small></a>`).join('')||'<p>비교할 수 있는 데이터가 아직 없습니다.</p>'}</div>
  <p>AI Arena 영상 소재 적합도순${['change','market'].includes(type)?' · 영상은 한국 최신 회차의 기본 형식으로 제작됩니다.':''}</p>`

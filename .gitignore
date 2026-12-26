@@ -20,3 +20,5 @@ test.cjs
 verify.cjs
 .DS_Store
 Thumbs.db
+
+/demo/

@@ -73,8 +73,8 @@ function frame(t){
  txt(v.name,-263,0,Math.min(71,h*.44),co,565);txt(v.score+'점',449,0,Math.min(56,h*.4),co,133,'right')
  }))
  }
- txt('Source: GenRank.com   ·   '+data.week,540,1794,34,fg,980,'center')
- txt('AI Arena 자체 집계',540,1854,32,fg,980,'center')
+ txt('출처: GenRank.com   ·   '+data.week,540,1794,36,ink(bg),980,'center')
+ txt('AI Arena 자체 집계',540,1854,32,ink(bg),980,'center')
 }
 const sound=new AudioBuffer({length:48000*duration,sampleRate:48000,numberOfChannels:2})
 for(let ch=0;ch<2;ch++){

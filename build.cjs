@@ -20,7 +20,7 @@ fs.copyFileSync('node_modules/mediabunny/LICENSE',dir+'mediabunny-license.txt')
 fs.writeFileSync(dir+'catalog.json',json)
 fs.writeFileSync(dir+'ui.js',fs.readFileSync('ui.js','utf8').replace("fetch('/catalog'+suffix)","fetch('/catalog.json')").replace('q=d.items[0]','q=d.items.find(x=>x.slug===slug)'))
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const html='<section class="wrap"><h1>AI Arena · 질문 하나면, 쇼츠 하나.</h1><p>GenRank.com의 AI 6곳 추천을 비교하고 20초 MP4 쇼츠를 만듭니다. AI Arena 자체 집계 · '+clean.week+'</p><h2>이번 주 발견된 콘텐츠</h2>'+Object.values(clean.discoveries).flat().map(q=>'<p><a href="/?page=detail&amp;slug='+encodeURIComponent(q.slug)+'">'+esc(q.question)+'</a> '+esc(q.reason)+'</p>').join('')+'<noscript>검색과 영상 생성에는 자바스크립트가 필요합니다.</noscript></section>'
+const html='<section class="wrap"><h1>AI Arena · 질문 하나면, 쇼츠 하나.</h1><p>GenRank.com의 AI 6곳 추천을 비교하고 20초 MP4 쇼츠를 만듭니다. AI Arena 자체 집계 · '+clean.week+'</p><h2>이번 주 발견된 콘텐츠</h2><span class="credit">데이터 출처: <a href="https://www.genrank.com/">GenRank.com</a></span>'+Object.values(clean.discoveries).flat().map(q=>'<p><a href="/?page=detail&amp;slug='+encodeURIComponent(q.slug)+'">'+esc(q.question)+'</a> '+esc(q.reason)+'</p>').join('')+'<noscript>검색과 영상 생성에는 자바스크립트가 필요합니다.</noscript></section>'
 fs.writeFileSync(dir+'index.html',fs.readFileSync('index.html','utf8').replace('질문을 불러오는 중입니다.',html))
 fs.writeFileSync(dir+'robots.txt','User-agent: *\nAllow: /\n')
 console.log(clean.week,clean.items.length,'questions')
