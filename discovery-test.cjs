@@ -1,0 +1,31 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome'})
+try{
+const p=await b.newPage({viewport:{width:390,height:844}})
+p.setDefaultTimeout(5000)
+p.on('pageerror',console.error)
+for(const type of ['conflict','unity','market','change']){
+await p.goto(process.env.TEST_URL||'http://127.0.0.1:4174/')
+await p.click('[data-tab='+type+']')
+console.log(type,await p.locator('.pick').count())
+assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+if(type==='conflict')await p.screenshot({path:'weekly.png'})
+await p.locator('.pick').first().click()
+await p.waitForSelector('.evidence')
+}
+await p.click('aside a')
+await p.waitForSelector('#make:enabled')
+await p.selectOption('#order','3')
+await p.fill('#caption','#ffd46b')
+await p.locator('canvas').screenshot({path:'reverse.png'})
+await p.fill('#winner','#95daff')
+await p.click('#make')
+await p.waitForSelector('#save:visible',{timeout:30000})
+let dl=p.waitForEvent('download');await p.click('#save');await(await dl).saveAs('reverse.mp4')
+console.log(await p.innerText('#status'))
+await p.reload();await p.waitForSelector('#make:enabled')
+assert.equal(await p.inputValue('#order'),'3')
+assert.equal(await p.inputValue('#winner'),'#95daff')
+}finally{await b.close()}
+})()

@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "mediabunny": "^1.66.8",
+    "playwright-core": "^1.66.1"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "sync": "node fetch.cjs",
+    "test": "node flow.cjs",
+    "discover": "node discover.cjs",
+    "compare": "node compare.cjs",
+    "build": "node build.cjs",
+    "snapshot": "node build.cjs --snapshot"
+  }
+}

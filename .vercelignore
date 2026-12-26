@@ -1,0 +1,15 @@
+.cache
+.env*
+.git
+node_modules
+dist
+*.mp4
+*.png
+*.pem
+*.key
+*.log
+data.json
+Evidence.md
+Report.md
+test.cjs
+verify.cjs
