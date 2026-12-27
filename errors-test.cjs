@@ -14,7 +14,7 @@ for(const status of [429,503]){
  assert(message.includes(status===429?'한도':'연결'))
  await p.click('[role=alert] button');await p.waitForSelector('body[data-ready]')
 }
-await p.route('**/catalog.json',async r=>{await new Promise(f=>setTimeout(f,2000));await r.fulfill({json:{...require('./snapshot.json'),discoveries:{}}})},{times:1})
+await p.route('**/catalog.json',async r=>{await new Promise(f=>setTimeout(f,2000));await r.fulfill({json:{...require('./dist/catalog.json'),discoveries:{},items:require('./dist/catalog.json').items.map(q=>({...q,stories:[]}))}})},{times:1})
 await p.goto(url,{waitUntil:'domcontentloaded'})
 await p.fill('input[type=search]','전자책')
 await p.waitForSelector('#slow');await snap('slow');await p.waitForSelector('body[data-ready]')
@@ -24,7 +24,7 @@ await p.locator('#discover').scrollIntoViewIfNeeded();await snap('none')
 await p.route('**/catalog.json',r=>r.abort(),{times:1})
 await p.goto(url);await p.waitForSelector('.alert');await p.waitForSelector('.row');await snap('offline')
 for(const refreshError of ['limit','error']){
- const d=structuredClone(require('./snapshot.json'))
+ const d=structuredClone(require('./dist/catalog.json'))
  d.items.forEach(q=>{if(q.category==='products')q.ready=false})
  await p.route('**/catalog.json',r=>r.fulfill({json:{...d,refreshError}}),{times:1})
  await p.goto(url+'categories/products');await p.waitForSelector('.alert');await p.waitForSelector('#list .panel');await snap(refreshError)

@@ -14,7 +14,7 @@ if(type==='conflict')await p.screenshot({path:'weekly.png'})
 await p.locator('.pick').first().click()
 await p.waitForSelector('.evidence')
 }
-await p.click('aside a.primary')
+await p.goto((process.env.TEST_URL||'http://127.0.0.1:4174/')+'questions/e-readers-overall-ko');await p.click('aside a.primary')
 await p.waitForSelector('#make:enabled')
 await p.selectOption('#order','3')
 await p.fill('#caption','#ffd46b')

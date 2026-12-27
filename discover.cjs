@@ -37,6 +37,7 @@ for(const q of items){
  const peers=items.filter(x=>x.category===q.category),relative=peers.reduce((s,x)=>s+(x.score<q.score?1:x.score===q.score?.5:0),0)/peers.length
  function add(type,x,b=q){
  if(x.strength<=0)return
+ if(b!==q)q.comparisons.push({type,slug:b.slug,week:b.week,question:b.question,rows:b.rows,...x})
  const age=Math.max(0,(Date.parse(data.week)-Date.parse(b.week))/86400000)
  const score=100*dot([x.strength,relative,Math.min(q.rows.length,b.rows.length)/6,Math.exp(-age/(type==='market'?60:14))],cfg.common)
  tabs[type].push({slug:q.slug,question:q.question,category:q.category,dates:'한국 '+date(q),...x,score:+score.toFixed(2)})
@@ -47,6 +48,7 @@ for(const q of items){
  const t=tally(q.rows),margin=t[0].score-t[1].score
  add('unity',{strength:dot([1,overlap/45,order/45,margin/18],cfg.unity),reason:'AI 6곳 모두 '+t[0].name+'를 1위로 꼽았습니다.',metric:'자체 집계 2위와 '+margin+'점 차이',evidence})
  }
+ q.comparisons=[]
  const prev=new Date(Date.parse(data.week)-604800000).toISOString().slice(0,10)
  const old=read('snapshot-'+prev)?.items.find(v=>v.slug===q.slug)||read('ko-'+q.slug+'-'+prev)
  if(old?.ready&&old.week===prev&&old.question===q.question&&q.rows.every(r=>old.rows.some(x=>x.model===r.model)))add('change',compare(q,old,false),old)

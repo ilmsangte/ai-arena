@@ -36,7 +36,7 @@ module.exports=function generate(data,tally){
  fs.writeFileSync('dist'+path+(path==='/'?'':'/')+'index.html',document.toString())
  urls.push(canonical)
  }
- emit('/','home','오늘 올릴 쇼츠, 질문 하나로 완성하세요.','실제 GenRank AI 답변에서 영상 소재를 발견하고 채널 디자인을 설정해 20초 세로 MP4를 만드세요. 완성된 샘플을 재생하고 저장할 수 있습니다.','AI 6곳의 답변으로 만드는 나만의 쇼츠')
+ emit('/','home','질문 하나로 여러 편의 쇼츠 만들기','GenRank AI 답변에서 종합 순위 역전, 숨은 공통 추천과 소수 의견을 발견하세요. 각 발견을 20초 쇼츠로 따로 제작하고 MP4로 저장하세요.','AI 6곳의 답변으로 만드는 나만의 쇼츠')
  emit('/explore','explore','쇼츠 영상 소재 탐색','제품, 소프트웨어, 콘텐츠 분야의 AI 추천 질문을 검색하고 20초 쇼츠 영상으로 제작하세요.','소재 검색부터 MP4 저장까지')
  for(const cat of data.categories)emit('/categories/'+cat.id,cat.id,cat.name+' 쇼츠 소재',cat.name+' 분야의 GenRank 질문 '+data.items.filter(q=>q.category===cat.id).length+'개에서 영상 주제를 찾고 20초 MP4를 제작하세요.','AI 추천으로 영상 만들기')
  for(const q of data.items)emit('/questions/'+q.slug,q.slug,q.question+' 쇼츠 만들기',q.question+' AI '+q.count+'곳의 추천과 자체 집계를 확인하고 20초 MP4를 만드세요. '+(q.ready?tally(q.rows).slice(0,3).map(t=>t.name).join(' · '):'').slice(0,86),'영상 기획서  /  '+q.week)

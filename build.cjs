@@ -2,7 +2,7 @@ const fs=require('fs')
 const {tally}=require('./rank.js')
 const source=process.argv.includes('--snapshot')?'.cache/catalog.json':'snapshot.json'
 const data=JSON.parse(fs.readFileSync(source))
-const keys='fetched week categories id name items slug category score question version rows model status date answers rank count ready discoveries conflict unity market change dates reason metric evidence comparison'.split(' ')
+const keys='strength comparisons type fetched week categories id name items slug category score question version rows model status date answers rank count ready discoveries conflict unity market change dates reason metric evidence comparison'.split(' ')
 const json=JSON.stringify(data,keys)
 if(/grk_|Bearer |PRIVATE KEY|github_pat_|ghp_/i.test(json))throw Error('Unexpected credential pattern')
 const clean=JSON.parse(json)
@@ -14,7 +14,7 @@ for(const q of clean.items){
 if(process.argv.includes('--snapshot'))fs.writeFileSync('snapshot.json',json)
 const dir='dist/'
 fs.mkdirSync(dir,{recursive:true})
-for(const name of ['workspace.js','style.css','rank.js','app.js'])fs.copyFileSync(name,dir+name)
+for(const name of ['story-frame.js','workspace.js','style.css','rank.js','app.js'])fs.copyFileSync(name,dir+name)
 fs.copyFileSync('node_modules/mediabunny/dist/bundles/mediabunny.min.mjs',dir+'b.js')
 fs.copyFileSync('node_modules/mediabunny/LICENSE',dir+'mediabunny-license.txt')
 
@@ -22,7 +22,16 @@ for(const job of ['compare','fetch']){
  const file='.cache/'+job+'.status'
  if(fs.existsSync(file))clean.refreshError=fs.readFileSync(file,'utf8')==='limit'?'limit':'error'
 }
+require('./stories.cjs')(clean)
 clean.brands=require('./brands.json')
+for(const q of [...clean.items,...clean.reports])for(const s of q.stories||[]){
+ const file=q.slug+'-'+s.kind+'-'+q.week+'.jpg'
+ if(fs.existsSync('media/'+file)){
+ fs.mkdirSync(dir+'media',{recursive:true})
+ fs.copyFileSync('media/'+file,dir+'media/'+file)
+ s.poster=file
+ }
+}
 fs.writeFileSync(dir+'catalog.json',JSON.stringify(clean))
 fs.copyFileSync('ui.js',dir+'ui.js')
 fs.mkdirSync(dir+'media',{recursive:true})
