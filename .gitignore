@@ -23,5 +23,8 @@ Thumbs.db
 
 /demo/
 !media/sample.mp4
+!media/board-games-reversal.mp4
 !docs/*.png
 !media/walkthrough.mp4
+masters/
+output/

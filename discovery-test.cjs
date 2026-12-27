@@ -16,7 +16,7 @@ await p.waitForSelector('.evidence')
 }
 await p.goto((process.env.TEST_URL||'http://127.0.0.1:4174/')+'questions/e-readers-overall-ko');await p.click('aside a.primary')
 await p.waitForSelector('#make:enabled')
-await p.selectOption('#order','3')
+await p.click('#advanced summary');await p.selectOption('#order','3')
 await p.fill('#caption','#ffd46b')
 await p.locator('canvas').screenshot({path:'reverse.png'})
 await p.fill('#winner','#95daff')

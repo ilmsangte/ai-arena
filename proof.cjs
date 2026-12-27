@@ -36,6 +36,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  {
  await p.click('#make');await p.waitForSelector('#meter:visible');await snap('progress');await p.waitForSelector('#save:visible',{timeout:90000})
  await p.locator('#save').evaluate(el=>el.scrollIntoView({block:'center'}))
+ await p.locator('main video').evaluate(async v=>{v.muted=true;await v.play();v.pause();await new Promise(resolve=>{v.onseeked=resolve;v.currentTime=3.2})})
  await snap('complete')
  download=p.waitForEvent('download');await p.click('#save');assert(fs.statSync(await(await download).path()).size>100000)
  await p.click('#savedRecord');await p.waitForSelector('[data-task=published]');await snap('history')

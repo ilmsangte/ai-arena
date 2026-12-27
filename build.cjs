@@ -14,7 +14,9 @@ for(const q of clean.items){
 if(process.argv.includes('--snapshot'))fs.writeFileSync('snapshot.json',json)
 const dir='dist/'
 fs.mkdirSync(dir,{recursive:true})
-for(const name of ['story-frame.js','workspace.js','style.css','rank.js','app.js'])fs.copyFileSync(name,dir+name)
+for(const name of ['custom.js','input-data.js','pack.js','batch.js','editor.js','bgm.js','story-frame.js','workspace.js','style.css','rank.js','app.js'])fs.copyFileSync(name,dir+name)
+fs.mkdirSync(dir+'music',{recursive:true})
+for(const file of ['list.js',...require('./music/list.js').tracks.map(t=>t.file)])fs.copyFileSync('music/'+file,dir+'music/'+file)
 fs.copyFileSync('node_modules/mediabunny/dist/bundles/mediabunny.min.mjs',dir+'b.js')
 fs.copyFileSync('node_modules/mediabunny/LICENSE',dir+'mediabunny-license.txt')
 
@@ -35,7 +37,7 @@ for(const q of [...clean.items,...clean.reports])for(const s of q.stories||[]){
 fs.writeFileSync(dir+'catalog.json',JSON.stringify(clean))
 fs.copyFileSync('ui.js',dir+'ui.js')
 fs.mkdirSync(dir+'media',{recursive:true})
-for(const file of ['sample.mp4','sample.jpg',...clean.items.map(q=>q.slug+'.jpg')])fs.copyFileSync('media/'+file,dir+'media/'+file)
+for(const file of ['board-games-reversal.mp4','sample.mp4','sample.jpg',...clean.items.map(q=>q.slug+'.jpg')])fs.copyFileSync('media/'+file,dir+'media/'+file)
 require('./seo.cjs')(clean,tally)
 fs.copyFileSync('media/walkthrough.mp4',dir+'media/walkthrough.mp4')
 fs.writeFileSync(dir+'404.html','<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>영상 소재를 찾을 수 없습니다 | AI Arena</title><link rel="stylesheet" href="/style.css"><main class="wrap inner"><h1>영상 소재를 찾을 수 없습니다.</h1><p>주소가 바뀌었거나 공개되지 않은 질문입니다.</p><a class="primary" href="/explore">영상 소재 탐색</a></main></html>')

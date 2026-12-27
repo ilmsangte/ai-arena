@@ -2,18 +2,19 @@
 export function storyboard(story){
  const times=[]
  const scenes=story.scenes.map((s,i)=>{
- const span=(story.scenes[i+1]?.at??20)-s.at
+ const span=(story.scenes[i+1]?.at??story.duration??20)-s.at
  const offset=times.length
- s.rows.forEach((_,j)=>times.push(s.at+(6+j*Math.min(18,Math.floor(15*span/s.rows.length)))/30))
+ s.rows.forEach((_,j)=>times.push(s.at+((s.lead??6)+j*(s.gap??Math.min(18,Math.floor(15*span/s.rows.length))))/30))
  return {...s,offset}
  })
  function draw(t,{c,box,txt,ink,pop,color,fg,fc,cell,bg,data}){
- const s=scenes.findLast(v=>v.at<=t),last=s===scenes.at(-1)
+ const s=scenes.findLast(v=>v.at<=t+1e-7),last=s===scenes.at(-1)
  const center=(text,y,size,col=fg,w=974)=>txt(text,540,y,size,col,w,'center')
  const pill=last?color('winner'):'#000000'
  box(218,210,644,82,40,pill)
- center(story.label+'   /   0'+(scenes.indexOf(s)+1),252,40,ink(pill),586)
- center(data.question,375,53)
+ center((story.label||data.story.label)+'   /   '+String(scenes.indexOf(s)+1).padStart(2,'0'),252,40,ink(pill),586)
+ center(data.question,data.subtitle?352:375,53)
+ if(data.subtitle)center(data.subtitle,415,35)
  center(s.title,509,81)
  const h=Math.min(334,930/s.rows.length)
  function lines(text,w,font,max){
@@ -34,7 +35,32 @@ export function storyboard(story){
  }
  return a
  }
- s.rows.forEach(([name,value],i)=>{
+ if(data.custom){
+ const cols=color('layout')==='2'&&s.rows.length>1?2:1
+ const rows=Math.ceil(s.rows.length/cols),width=cols===2?474:976,height=Math.min(342,916/rows)
+ s.rows.forEach(([name,value,key],i)=>{
+ const x=cols===1||i===s.rows.length-1&&i%2===0?540:i%2?790:290
+ const y=1040+(Math.floor(i/cols)-(rows-1)/2)*height
+ pop(t,s.offset+i,x,y,()=>{
+ const highlighted=s.ranked?/^1위(?: · |$)/.test(name):s.title==='종합 1위'
+ const img=data.images.get(key),fill=highlighted?color('winner'):cell
+ const co=fill===cell?fc:ink(fill)
+ box(-width/2,-height*.46,width,height*.92,26,fill)
+ const side=height<212,icon=side?86:74
+ if(img){
+ c.save();const xx=side?-width/2+72:0,yy=side?0:-height*.28
+ c.beginPath();c.arc(xx,yy,icon/2,0,Math.PI*2);c.clip();c.drawImage(img,xx-icon/2,yy-icon/2,icon,icon);c.restore()
+ }
+ if(side){
+ txt(name,img?-343:-446,47,co,img?338:440)
+ txt(value,450,53,co,440,'right')
+ }else{
+ txt(name,0,img?6:-height*.16,46,co,width-36,'center')
+ txt(value,0,height*(img ? .255 : .13),58,co,width-36,'center')
+ }
+ })
+ })
+ }else s.rows.forEach(([name,value],i)=>{
  const y=1050+(i-(s.rows.length-1)/2)*h
  pop(t,s.offset+i,540,y,()=>{
  const highlight=last&&s.rows.length===1
@@ -56,6 +82,7 @@ export function storyboard(story){
  })
  const note=lines(s.note,960,48,2)
  note.forEach((v,k)=>center(v,1612+k*60,48))
+ if(data.custom){center(data.credit,1794,36,ink(bg));center(data.dateLine,1854,32,ink(bg));return}
  center('출처: GenRank.com   ·   '+(story.dates||data.week),1794,36,ink(bg))
  center('AI Arena 자체 집계',1854,32,ink(bg))
  }

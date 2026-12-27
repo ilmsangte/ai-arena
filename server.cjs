@@ -1,5 +1,5 @@
 const fs=require('fs'),http=require('http'),path=require('path')
-const types={'.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html; charset=utf-8','.xml':'application/xml','.txt':'text/plain','.jpg':'image/jpeg','.mp4':'video/mp4'}
+const types={'.m4a':'audio/mp4','.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html; charset=utf-8','.xml':'application/xml','.txt':'text/plain','.jpg':'image/jpeg','.mp4':'video/mp4'}
 const dir=path.resolve('dist')
 http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost')

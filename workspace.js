@@ -7,7 +7,7 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const empty={saved:[],plans:[],history:[],interests:[],hide:false}
 let state={...empty,...get(key,{})},catalog,changes={}
 const uid=q=>[q.slug,q.story?.kind||'battle',q.week].join('|')
-const signature=q=>q.survey?JSON.stringify(q.sample):JSON.stringify(q.rows.map(r=>[r.model,...r.answers.map(a=>a.id||a.name)]).sort())
+const signature=q=>q.custom?q.revision:q.survey?JSON.stringify(q.sample):JSON.stringify(q.rows.map(r=>[r.model,...r.answers.map(a=>a.id||a.name)]).sort())
 const records=q=>state.history.filter(r=>r.slug===q.slug&&(r.kind||'battle')===(q.story?.kind||'battle'))
 const done=q=>records(q).some(r=>r.week===q.week&&r.signature===signature(q))
 const liked=q=>state.interests.includes(q.category)
@@ -35,7 +35,7 @@ function line(q,record){
  const slug=encodeURIComponent(q.slug),link=(q.survey?'/?page=detail&slug=survey&':'/questions/'+slug+'?')+'kind='+q.story.kind
  const status=record?button('published',record.published?'게시 완료 ✓':'게시 완료로 표시',record.id,record.published):tools(q)
  return `<div class="workline">${q.survey?'<b>분석</b>':`<img src="/media/${q.story.poster||slug+'.jpg'}" alt="" width="54" height="96">`}<div><a class="workTitle" href="${link}">${q.story.label} · ${escape(q.question)}</a><small>${escape(q.week)}</small>
- ${record?'<p>'+new Date(record.at).toLocaleString('ko-KR')+' · '+escape(record.week)+' 회차 · '+(record.published?'게시 완료':'영상 생성 완료 · 미게시')+'</p>':''}${status}</div>
+ ${record?'<p>'+new Date(record.at).toLocaleString('ko-KR')+' · '+escape(record.comparison?.dates||record.week)+' · '+(record.published?'게시 완료':'영상 생성 완료 · 미게시')+'</p>':''}${status}</div>
  ${q.ready?'<a class="tool launch" href="/?page=make&slug='+slug+'&kind='+q.story.kind+'">'+(records(q).length?'다시 제작':'영상 만들기')+'</a>':'현재 제작 불가'}</div>`
 }
 function studio(section='saved'){
@@ -52,10 +52,12 @@ function studio(section='saved'){
  const [title,list,message]=sections[section]
  const lines=list.map(item=>{
  const record=section==='history'?item:null,q=topic(record?.uid||record?.slug||item)
+ const own=record||state.history.find(r=>r.uid===item)
+ if(own?.custom)return '<p><a class="origin" href="/?page=custom&id='+encodeURIComponent(own.slug)+'">자체 제작 · '+escape(own.question)+'</a> · '+escape(own.label)+' · '+escape(own.week)+' · '+new Date(own.at).toLocaleDateString('ko-KR')+(record?button('published',record.published?'게시 완료':'게시 완료로 표시',record.id,record.published):'')+'</p>'
  if(record&&!q)return '<p>'+escape(record.question)+' · '+escape(record.week)+' · '+escape(record.label||'AI 랭킹 대결')+button('published',record.published?'게시 완료':'게시 완료로 표시',record.id,record.published)+'</p>'
  return q?line(q,record):'<p>현재 공개 목록에 없는 소재입니다. '+escape(record?.question||item)+'</p>'
  }).join('')
- $('main').innerHTML=`<div class="wrap inner workspace"><h1>내 작업실</h1><p>이 브라우저에 기록을 보관합니다. 영상 파일은 생성 후 따로 저장해 주세요.</p>${filters()}
+ $('main').innerHTML=`<div class="wrap inner workspace"><h1>내 작업실</h1><a class="tool" href="/?page=custom">자체 제작 프로젝트 관리 →</a><p>이 브라우저에 기록을 보관합니다. 영상 파일은 생성 후 따로 저장해 주세요.</p>${filters()}
  <div class="tabs">${Object.entries(sections).map(([k,v])=>button('section',v[0]+' '+v[1].length,k,k===section)).join('')}</div>
  <section class="panel"><h2>${title}</h2>${section==='history'?'<p>SNS 게시 여부는 직접 표시하세요. 버튼을 다시 누르면 미게시로 돌아갑니다.</p>':''}
  ${lines||'<div class="empty"><p>'+message+'</p><a class="tool" href="/explore">영상 소재 탐색 →</a></div>'}</section></div>`
@@ -88,9 +90,12 @@ function init(data,refresh){
  next?.focus({preventScroll:true})
  })
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+ track()
+}
+export function track(){
  window.addEventListener('arena-created',({detail:q})=>{
  state.history=get(key,{}).history||state.history
- state.history.unshift({id:crypto.randomUUID(),uid:uid(q),kind:q.story.kind,label:q.story.label,at:Date.now(),week:q.week,question:q.question,slug:q.slug,signature:signature(q),published:false})
+ state.history.unshift({custom:q.custom||false,source:q.source,id:crypto.randomUUID(),uid:uid(q),kind:q.story.kind,label:q.story.label,at:Date.now(),week:q.week,comparison:q.story.comparison?{kind:q.story.kind,slug:q.story.comparison.slug,week:q.story.comparison.week,dates:q.story.dates}:null,question:q.question,slug:q.slug,signature:signature(q),published:false})
  state.plans=state.plans.filter(id=>id!==uid(q))
  save()
  $('#savedRecord').hidden=false

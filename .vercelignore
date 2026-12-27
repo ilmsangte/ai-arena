@@ -14,5 +14,8 @@ Report.md
 test.cjs
 verify.cjs
 !media/sample.mp4
+!media/board-games-reversal.mp4
 !media/walkthrough.mp4
 demo/
+masters/
+output/

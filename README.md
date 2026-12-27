@@ -1,6 +1,49 @@
 # AI Arena · 질문은 하나, 쇼츠는 여러 편
 
-AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이야기**를 찾고 각각을 20초 MP4로 만드는 크리에이터 도구입니다. [공모전 제출 설명](SUBMISSION.md) · [보드게임 질문으로 5편 만들기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko?kind=reverse) · [16문항 분석](https://ai-arena-genrank.vercel.app/?page=detail&slug=survey&kind=pairs)
+AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이야기**를 찾고 한 번의 설정으로 여러 편의 MP4와 게시용 문구를 만드는 크리에이터 도구입니다. [공모전 제출 설명](SUBMISSION.md) · [보드게임 질문으로 5편 만들기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko?kind=reverse) · [16문항 분석](https://ai-arena-genrank.vercel.app/?page=detail&slug=survey&kind=pairs)
+
+**[서비스 열기](https://ai-arena-genrank.vercel.app/) · [최신 역전 영상 MP4](https://ai-arena-genrank.vercel.app/media/board-games-reversal.mp4) · [5편 선택](docs/batch-select.jpg) · [일괄 제작 결과](docs/batch-results.jpg) · [자체 제작](https://ai-arena-genrank.vercel.app/?page=custom)**
+
+## 한 질문에서 발견한 다섯 가지 이야기
+
+가족 보드게임 추천에서 할리갈리는 1위 표를 가장 많이 받았지만, 2위 표까지 반영하면 스팟 잇!이 9 대 8로 앞섭니다. [영상 기획서의 계산표](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko?kind=reverse#script)에서 여섯 모델의 원문과 배점을 대조할 수 있습니다. 같은 질문에서 기본 랭킹 대결, 종합 역전, 숨은 공통 추천, 소수 의견, 의견 충돌을 골라 한 번에 내보내세요. 게시용 제목과 캡션은 영상마다 다릅니다.
+
+| PC에서 공통 디자인 설정 | 모바일에서 결과 확인 |
+|---|---|
+| ![일괄 편집](docs/batch-studio.jpg) | <img src="docs/batch-mobile-results.jpg" alt="모바일 제작 결과" width="220"> |
+
+이번 릴리스의 로컬 Chrome 테스트에서 위 5편을 총 85초 분량으로 제작했습니다. Violet 프리셋과 빠른 속도에 역전 영상만 기본 속도를 적용했습니다. 1080×1920 MP4 다섯 개의 재생을 확인하고 ZIP 안의 각 영상이 개별 저장본과 동일한지 검사했습니다. [일부 실패](docs/batch-failure.jpg) · [중간 취소 후 완성본 보존](docs/batch-cancel.jpg) · [게시 문구 편집](docs/editor-complete.jpg)
+
+## 한 질문에서 여러 편 만들기
+
+[소재 선택](docs/batch-select.jpg) · [공통 편집](docs/batch-studio.jpg) · [순차 제작](docs/batch-progress.jpg) · [결과](docs/batch-results.jpg) · [모바일](docs/batch-mobile-studio.jpg)
+
+1. 영상 기획서에서 데이터로 확인된 유형만 골라 선택하거나 전체 선택합니다. 각 영상 길이와 합계를 확인하세요. 한 편이면 단일 편집기로 이어집니다.
+2. 여러 편이면 채널, 팔레트, 속도, 음악과 세부 설정을 한 번 지정합니다. 유형을 눌러 미리보기를 바꾸고 필요한 편만 속도를 따로 지정할 수 있습니다. 배치와 공개 순서는 랭킹 대결에만 적용됩니다.
+3. 브라우저가 한 편씩 렌더링합니다. 전체 진행률은 이번 요청의 프레임 수 기준이며 각 영상의 인코딩 완료까지 마지막 한 단계를 남깁니다. 실패해도 다음 편을 진행합니다. 취소하면 이미 완성한 영상을 보관합니다. 실패한 편만 또는 개별 영상을 다시 만들 수 있습니다.
+4. 게시용 제목과 캡션을 수정하고 복사하거나 MP4를 개별 저장하세요. ZIP에는 완성본별 MP4와 수정된 문구, 전체 목록, GenRank 원문 주소와 측정일이 들어갑니다. 작업실에는 성공한 편마다 기록이 남습니다. 게시 여부는 직접 변경합니다.
+
+완성 파일은 브라우저 메모리에만 있으므로 새로고침이나 탭을 닫기 전에 저장하세요. ZIP은 MP4를 재압축하지 않고 조각별로 CRC32를 계산합니다. 메모리가 부족하면 개별 저장을 이용하세요.
+
+로컬 서버 주소를 TEST_URL에 지정한 후 Chrome에서 `node batch-test.cjs`로 보드게임 5편의 재생, 기록, ZIP 무결성과 개별 파일 일치를 확인합니다. `--single`, `--mobile`, `--failure`는 각각 단일 제작, 모바일 화면 에뮬레이션, 오류 주입 및 취소 테스트입니다.
+
+## 간편 편집과 게시 준비
+
+[PC 기본 화면](docs/editor-pc.jpg) · [모바일 기본 화면](docs/editor-mobile-base.jpg) · [세부 설정](docs/editor-mobile-advanced.jpg) · [게시 준비](docs/editor-complete.jpg)
+
+기본 화면에서 배경·채널 바·콘텐츠 셀·결과 강조색을 가로로 표시한 디자인 10종과 채널, 속도, 배경음악을 선택합니다. 랭킹 대결에서는 배치와 공개 순서를 바꿀 수 있습니다. 세부 설정에서 색을 바꾼 뒤 ‘나만의 프리셋으로 저장’을 누르면 브라우저에 한 가지 디자인을 보관합니다. 다시 저장하면 교체됩니다. 채널과 음악 설정은 프리셋과 별개입니다.
+
+기본 본편은 20초입니다. 랭킹 대결은 빠르게 16.4초, 여유롭게 25.2초이며 분석 영상은 장면과 행 수에 따라 달라집니다. 인트로와 아웃트로는 기본적으로 꺼져 있습니다. 켜면 문구 길이와 속도에 맞춰 시간을 추가합니다. 세부 설정에서 자동 도입문 또는 직접 입력을 선택하고 아웃트로 문구와 채널 표시, 음악·효과음 음량을 조절하세요. 직접 입력한 문구는 다음 소재에서도 유지되므로 게시 전 내용을 확인하세요.
+
+완료 후 MP4를 재생·저장하고 제목, 캡션, 해시태그를 수정한 뒤 복사하거나 TXT로 받습니다. 분석 문구는 [로컬 템플릿](editor.js)과 실제 집계 데이터를 사용합니다. 게시 문구는 편집기 안에서만 유지됩니다. 클립보드 권한이 없으면 선택된 텍스트를 직접 복사할 수 있습니다.
+
+로컬 서버에서 `node editor-test.cjs`, `node editor-mobile-test.cjs`로 검증합니다. 기본 주소는 http://127.0.0.1:4174/ 이며 TEST_URL로 변경할 수 있습니다.
+
+## 배경음악과 효과음
+
+[자체 합성 음악 10곡과 사용 범위](MUSIC.md) · [PC 설정](docs/bgm-pc.jpg) · [모바일 설정](docs/bgm-mobile.jpg)
+
+영상 설정에서 곡을 들어보고 이름을 눌러 선택합니다. 기본 Arena 35%이며 배경음악을 끄면 순위 효과음만 남습니다. 설정은 브라우저에 저장됩니다. 기존 공개 샘플과 이전 시연 영상은 변경하지 않았습니다.
 
 ## 1위 표가 가장 많은 할리갈리는 왜 2위일까?
 
@@ -46,6 +89,32 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
 
 ![PC 홈 화면과 실제 MP4 플레이어](docs/pc-home.jpg)
 
+## 두 가지 제작 방식
+
+홈에서는 GenRank 답변에서 새롭게 발견한 사실을 영상 소재로 제안합니다. 보유한 외부 랭킹, 수치, 투표 결과를 활용할 때는 홈 또는 내 작업실에서 **자체 제작**을 여세요. 로컬 경로는 `/?page=custom`입니다.
+
+[자체 제작](docs/custom-start.jpg) · [표 가져오기](docs/custom-csv.jpg) · [모바일 입력](docs/custom-mobile-data.jpg) · [결과 분석](docs/custom-clips.jpg) · [공통 편집기](docs/custom-editor.jpg)
+
+- 비교 대상별 순위는 같은 순위를 모으고, 그룹별 결과는 한 그룹씩 공개합니다. 단일 TOP N은 입력 순서를 따릅니다. 수치와 투표는 큰 값부터 정렬합니다. 순위 변화는 첫 번째와 두 번째 목록의 위치를 비교하며 목록 밖의 순위를 추정하지 않습니다.
+- 2~8개 그룹, 각 1~12개 항목을 지원합니다. 단일 목록은 최대 12개, 순위 변화는 두 그룹입니다. 한 장면에는 최대 6개를 배치합니다. 그룹과 항목 순서는 화살표로 변경합니다.
+- 직접 입력하거나 스프레드시트의 탭 구분 표, 여러 줄 목록, UTF-8 CSV를 가져옵니다. 그룹별 한 항목이 한 행입니다. 열 역할을 확인한 후 적용하면 기존 목록을 교체합니다. 순위 열을 생략하면 그룹 내 행 순서를 적용합니다. 아래는 가상 예시입니다.
+
+```csv
+그룹,순위,항목,점수
+봄팀,1,쿠키,8
+봄팀,2,사과,7
+여름팀,1,사과,9
+여름팀,2,배,5
+```
+
+앞뒤 공백을 제외한 이름이 같으면 같은 항목입니다. 다른 표기는 ‘이름 통일’로 합칠 수 있습니다. 같은 그룹에서 중복된 항목은 수정해야 합니다. 순위별 가중치는 기본 N, N−1, …, 1이며 N은 가장 긴 목록의 길이입니다. 1위 횟수, 전체 등장 횟수, 입력 점수 합계 또는 직접 지정 순위도 선택할 수 있습니다. 동점은 1, 1, 3 방식입니다. 직접 지정한 순위는 해당 목록 순서만 사용합니다. 최다 1위와 가중치 1위가 각각 단독 선두이며 서로 다를 때만 역전을 제안합니다.
+
+프로젝트는 현재 브라우저의 localStorage에 `arena.own.v1.<UUID>` 단위로 자동 저장됩니다. 사진은 144×144로 축소합니다. 다른 기기에는 동기화되지 않으며 브라우저 데이터를 지우면 사라집니다. 복제한 뒤 수정하면 원본을 유지할 수 있습니다. 프로젝트를 삭제해도 제작 기록은 남습니다. MP4와 ZIP은 별도로 저장하세요.
+
+`input-data.js`가 그룹·항목을 검증하고 공통 장면 모델로 변환합니다. `custom.js`는 프로젝트 관리와 열 매핑을 담당하고 기존 편집기, 렌더러와 순차 제작 큐를 공유합니다. 출처와 기준일은 직접 입력한 값으로 표시하며 출처를 비우면 ‘사용자 입력 데이터’로 표시합니다. 웹 주소를 수집하거나 자료를 독립 검증하지 않습니다. 이용 권한과 표기 의무를 확인하세요. GenRank 기반 화면과 영상에는 기존 출처 표기를 유지합니다. [GenRank 이용약관](https://www.genrank.com/ko-kr/terms) · [공모전](https://www.genrank.com/ko-kr/contest)
+
+테스트는 `node input-data-test.mjs`로 계산을 확인하고, 로컬 서버 주소를 TEST_URL로 지정한 뒤 `node custom-test.cjs`, `node custom-check.cjs`, `node custom-test.cjs --mobile` 순으로 실행합니다. 시연용 가상 데이터를 사용하며 다운로드 결과는 output/custom에 생성됩니다.
+
 ## 모바일 제작 흐름
 
 | 샘플 재생 | 추천 소재 | 소재 검색 |
@@ -58,7 +127,7 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
 
 [PC 추천](docs/pc-recommend.jpg) · [탐색](docs/pc-explore.jpg) · [기획서](docs/pc-detail.jpg) · [편집기](docs/pc-studio.jpg) · [생성 완료](docs/pc-complete.jpg)
 
-공개 사이트에서 Chrome으로 캡처한 PC 1366×930과 모바일 크기 390×844 화면입니다. 기존 시연 파일은 그대로 유지했습니다. 320·360·430px 너비도 Chrome 모바일 에뮬레이션으로 검사했습니다. 실물 스마트폰의 코덱 호환성은 기기에 따라 달라집니다.
+로컬 프로덕션 빌드를 Chrome으로 캡처한 PC 1366×930과 모바일 크기 390×844 화면입니다. 기존 시연 파일은 그대로 유지했습니다. 320·360·430px 너비도 Chrome 모바일 에뮬레이션으로 검사했습니다. 실물 스마트폰의 코덱 호환성은 기기에 따라 달라집니다.
 
 ## [내 작업실](https://ai-arena-genrank.vercel.app/workspace)에서 이어 만들기
 
@@ -95,10 +164,10 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
 
 ## 심사 체험 순서
 
-1. 홈에서 **이번 주 발견된 콘텐츠 → 순위 급변**을 선택합니다. 전자책 리더기의 이전·현재 자체 집계 결과를 비교해 보세요.
-2. 또는 영상 소재 탐색에서 ‘음성’, ‘전자책’, ‘미스터리’를 검색합니다.
-3. 영상 기획서에서 6개 서비스의 TOP 3와 종합 점수를 확인하고 **영상 만들기**를 누릅니다.
-4. 기본 대결에서는 배치와 공개 순서도 고를 수 있습니다. 모든 유형에서 채널 이름과 아이콘, 색상을 정합니다. 미리보기에서 확인한 후 **영상 생성 → MP4 저장**을 누릅니다.
+1. [가족 보드게임 기획서](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko?kind=reverse)에서 ‘종합 순위 역전’의 계산 근거를 확인합니다.
+2. 전체 선택으로 5편을 고르고 공통 디자인과 BGM을 설정합니다. 미리보기 탭에서 각 영상의 장면과 길이를 확인합니다.
+3. 한 번에 생성한 뒤 제목과 캡션을 수정하고 ZIP을 저장합니다. 직접 렌더링하지 않아도 위의 최신 MP4를 볼 수 있습니다.
+4. 내 작업실에서 질문·유형별 기록을 확인합니다. 직접 보유한 데이터는 자체 제작에서 사용하세요.
 
 로그인이나 개인 API 키는 필요하지 않습니다. 내보내기는 H.264와 AAC WebCodecs 인코더가 지원되는 최신 PC Chrome 또는 Edge를 권장합니다. 모바일 화면에 대응하지만 모든 모바일 기기의 인코딩을 보장하지 않습니다.
 
@@ -139,7 +208,7 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
 
 [전자책](https://ai-arena-genrank.vercel.app/questions/e-readers-overall-ko) · [AI 음성](https://ai-arena-genrank.vercel.app/questions/ai-voice-generation-tools-ko) · [미스터리](https://ai-arena-genrank.vercel.app/questions/mystery-novels-ever-written-ko) · [Kindle Paperwhite 소재](https://ai-arena-genrank.vercel.app/brands/8886ec21-c2c2-495c-b0bb-cb2b37e35640) · [브랜드 원문](https://www.genrank.com/ko-kr/e/kindle-paperwhite-2)
 
-공개판 173개 URL에서 자바스크립트 실행 전 HTML, 개별 제목과 설명, canonical, OG 이미지 주소 및 JPEG 응답을 확인했습니다. 내 작업실은 개인용이라 색인에서 제외합니다. 모델별 카드와 자체 집계는 질문 원문을, 대상명은 관련 기획서 목록을 연결합니다. 대상 152개 중 62개는 브랜드 원문도 연결하고 나머지 90개는 개별 주소 미확인으로 질문 원문을 안내합니다. 외부 페이지 전체의 응답은 검증하지 못했습니다.
+공개판 173개 URL에서 자바스크립트 실행 전 HTML, 개별 제목과 설명, canonical, OG 이미지 주소 및 JPEG 응답을 확인했습니다. 내 작업실은 개인용이라 색인에서 제외합니다. 모델별 카드와 자체 집계는 질문 원문을, 대상명은 관련 기획서 목록을 연결합니다. 대상 152개 중 62개는 브랜드 원문도 연결하고 나머지 90개는 개별 주소 미확인으로 질문 원문을 안내합니다. 릴리스 검사에서 대표 질문·브랜드·카테고리의 원문 주소를 대조했습니다. 외부 사이트가 테스트 환경의 직접 요청에 HTTP 403·429를 반환해 해당 원문들의 열람 여부는 확인하지 못했습니다.
 
 
 - [제품 영상 소재](https://ai-arena-genrank.vercel.app/categories/products) · [제품 원문](https://www.genrank.com/ko-kr/c/products) · [전자책 질문 원문](https://www.genrank.com/ko-kr/q/e-readers-overall-ko)
@@ -153,7 +222,7 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
       → build.cjs 정적 빌드 → Vercel HTTPS
       → 브라우저 Canvas + Web Audio → WebCodecs → Mediabunny → MP4
 
-공개 사이트는 서버 파일 쓰기, 외부 LLM, 실시간 GenRank 호출 없이 동작합니다. 사용자 설정은 localStorage에 보관하며 아이콘과 생성 영상은 서버로 전송하지 않습니다. app.js는 미리보기와 출력에 같은 프레임 함수를 사용합니다. 1080×1920, 30fps, 600프레임이며 순위별 한 답변씩 공개합니다.
+공개 사이트는 서버 파일 쓰기, 외부 LLM, 실시간 GenRank 호출 없이 동작합니다. 사용자 설정은 localStorage에 보관하며 아이콘과 생성 영상은 서버로 전송하지 않습니다. app.js는 미리보기와 출력에 같은 프레임 함수를 사용합니다. 기본 1080×1920, 30fps, 600프레임이며 순위별 한 답변씩 공개합니다.
 
 ## 로컬 실행
 
@@ -185,6 +254,18 @@ npm start
 출처: [GenRank.com](https://www.genrank.com/) · [API 문서](https://www.genrank.com/data/api) · [데이터 이용 조건 제3조](https://www.genrank.com/terms#data-license)
 
 AI Arena의 추천 이유와 합산 점수는 표본을 바탕으로 자체 산출했습니다. 특정 브랜드에 대한 GenRank의 보증을 의미하지 않습니다. 데이터 재사용 시 원 출처와 이용 조건을 확인하세요.
+
+## 이번 버전의 검증 범위
+
+| 확인한 내용 | 재현 및 증빙 |
+|---|---|
+| 한국판 질문 16개와 종합 분석을 합친 선택지 50개, 유형별 11개 MP4 재생 | [카탈로그](catalog-test.cjs) · [유형별 내보내기](stories-test.cjs) |
+| BGM 10곡 미리 듣기, 미리보기 오디오와 MP4 디코딩 비교, 페이드아웃 | [오디오](bgm-test.cjs) · [길이별 검사](bgm-length-test.cjs) |
+| 기존 브라우저 설정 불러오기, 팔레트 10종, 속도 3단계, 인트로·아웃트로 | [편집기](editor-test.cjs) · [모바일 화면](editor-mobile-test.cjs) |
+| 단일·다중 선택, 실패 주입 및 재시도, 취소, ZIP 무결성 및 제작 기록 | [일괄 제작](batch-test.cjs) · [작업실](workspace-test.cjs) |
+| 가상 설문을 포함한 자체 제작 10편의 MP4 재생 및 출처 분리 | [결과](docs/custom-results.jpg) · [검증 코드](custom-check.cjs) |
+
+검증 환경은 Windows의 Chrome입니다. 모바일 화면은 터치 및 화면 크기 에뮬레이션으로 확인했습니다. 저장한 영상과 ZIP은 사용자 기기에서 생성됩니다. 공개 예시로 선정한 역전 영상만 추가했고 기존 공모전 시연 영상은 유지했습니다.
 
 ## 재현 테스트
 
