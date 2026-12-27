@@ -41,7 +41,7 @@ for(const [slug,lang,date] of jobs){
  console.log(slug,entry.question,count,entry.week,rows.map(r=>r.answers.map(x=>x.name)))
 }
 }
-function start(key){sync(key).then(()=>require("./discover.cjs")).catch(e=>{console.log('Sync stopped',e.name,e.message==='quota'?'잔여 한도 부족':e.message.startsWith('GenRank')?e.message:'데이터 또는 연결 오류. 이전 배포본을 유지하세요.');process.exitCode=1})}
+function start(key){sync(key).then(()=>require("./discover.cjs")).then(()=>fs.rmSync('.cache/compare.status',{force:true})).catch(e=>{fs.mkdirSync('.cache',{recursive:true});fs.writeFileSync('.cache/compare.status',/quota|한도/.test(e.message)?'limit':'error');console.log('Sync stopped',e.name,e.message==='quota'?'잔여 한도 부족':e.message.startsWith('GenRank')?e.message:'데이터 또는 연결 오류. 이전 배포본을 유지하세요.');process.exitCode=1})}
 module.exports=sync
 if(require.main!==module){}
 else if(process.env.GENRANK_API_KEY)start(process.env.GENRANK_API_KEY)

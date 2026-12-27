@@ -94,7 +94,7 @@ play.onclick=()=>{
  function tick(){let t=ctx.currentTime-started;seek.value=t;frame(t);if(t>=duration)pause();else raf=requestAnimationFrame(tick)}tick()
 }
 seek.oninput=()=>{poster=false;pause();preview()}
-function reset(){if(link.href){URL.revokeObjectURL(link.href);link.removeAttribute('href');link.hidden=true}status.textContent='';preview()}
+function reset(){$('#savedRecord').hidden=true;if(link.href){URL.revokeObjectURL(link.href);link.removeAttribute('href');link.hidden=true}status.textContent='';preview()}
 
 const fields=['layout','channel','bg','cell','bar','winner','caption','order','contrast']
 let prefs={}
@@ -135,14 +135,15 @@ make.onclick=async()=>{
  await output.start();await a.add(sound);a.close()
  for(let i=0;i<frames;i++){
  frame(i/30);await v.add(i/30,1/30)
- if(i%15===0){status.textContent='렌더링 및 인코딩 중 '+Math.floor(100*i/frames)+'%';await new Promise(r=>setTimeout(r,0))}
+ if(i%15===0){const meter=$('#meter');meter.hidden=false;meter.max=frames;meter.value=i+1;status.textContent='렌더링 및 인코딩 중 '+Math.floor(100*i/frames)+'%';await new Promise(r=>setTimeout(r,0))}
  }
- status.textContent='MP4 인코딩 마무리 중';v.close();await output.finalize()
+ status.textContent='MP4 인코딩 마무리 중';$('#meter').value=frames;v.close();await output.finalize()
  let blob=new Blob([output.target.buffer],{type:'video/mp4'})
  status.textContent='완료 · '+((performance.now()-start)/1000).toFixed(2)+'초 · '+(blob.size/1e6).toFixed(2)+' MB'
  video.src=link.href=URL.createObjectURL(blob);link.hidden=video.hidden=false;canvas.hidden=true
+ window.dispatchEvent(new CustomEvent('arena-created',{detail:data}))
  }catch(e){make.textContent='다시 시도';if(output?.state==='started')await output.cancel().catch(()=>{});status.textContent='생성 실패 · PC Chrome 또는 Edge에서 다시 시도해 주세요. '+e.message;preview()}
- finally{controls.forEach(x=>x.disabled=false)}
+ finally{$('#meter').hidden=true;controls.forEach(x=>x.disabled=false)}
 }
 link.download='AI-Arena-'+data.slug+'.mp4';preview();make.disabled=false
 if(!window.VideoEncoder||!window.AudioEncoder){

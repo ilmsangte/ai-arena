@@ -3,7 +3,7 @@ GlobalFonts.registerFromPath('node_modules/pretendard/dist/public/static/Pretend
 const base='https://ai-arena-genrank.vercel.app'
 function og(name,title,subtitle){
  const g=createCanvas(1200,630),c=g.getContext('2d')
- c.fillStyle='#5629db';c.fillRect(0,0,1200,630);c.fillStyle='#cbff85';c.font='46px Arena';c.fillText('AI Arena   /   SHORTS STUDIO',70,102)
+ c.fillStyle='#6846B6';c.fillRect(0,0,1200,630);c.fillStyle='#E7DDF7';c.font='46px Arena';c.fillText('AI Arena   /   SHORTS STUDIO',70,102)
  c.fillStyle='white';c.font='78px Arena'
  let lines=[''];for(const word of title.split(' ')){if(c.measureText(lines.at(-1)+word).width>1040)lines.push('');lines[lines.length-1]+=word+' '}
  lines.forEach((l,i)=>c.fillText(l,70,310-44*(lines.length-1)+i*92,1050))
@@ -15,7 +15,7 @@ module.exports=function generate(data,tally){
  const ui=fs.readFileSync('ui.js','utf8').split('\n').slice(1).join('\n')
  const render=new Function('window','document','location','history','tally','catalog',ui+`
  brands=catalog.brands
- if(page==='detail'){
+ if(page==='brands')brandPage(catalog,route[2]);else if(page==='detail'){
  const q=catalog.items.find(x=>x.slug===route[2]);detail(q,catalog.categories.find(x=>x.id===q.category));evidence(q,catalog)
  }else home(catalog)
  `)
@@ -40,6 +40,11 @@ module.exports=function generate(data,tally){
  emit('/explore','explore','쇼츠 영상 소재 탐색','제품, 소프트웨어, 콘텐츠 분야의 AI 추천 질문을 검색하고 20초 쇼츠 영상으로 제작하세요.','소재 검색부터 MP4 저장까지')
  for(const cat of data.categories)emit('/categories/'+cat.id,cat.id,cat.name+' 쇼츠 소재',cat.name+' 분야의 GenRank 질문 '+data.items.filter(q=>q.category===cat.id).length+'개에서 영상 주제를 찾고 20초 MP4를 제작하세요.','AI 추천으로 영상 만들기')
  for(const q of data.items)emit('/questions/'+q.slug,q.slug,q.question+' 쇼츠 만들기',q.question+' AI '+q.count+'곳의 추천과 자체 집계를 확인하고 20초 MP4를 만드세요. '+(q.ready?tally(q.rows).slice(0,3).map(t=>t.name).join(' · '):'').slice(0,86),'영상 기획서  /  '+q.week)
+ const entities=new Map()
+ for(const q of data.items)for(const a of q.rows.flatMap(r=>r.answers))if(a.id)entities.set(a.id,{a,q})
+ for(const [id,{a,q}] of entities)emit('/brands/'+id,id,a.name+' 추천 영상 소재',a.name+' 관련 질문과 모델별 추천 순위를 확인하세요. '+q.question,q.question)
+ fs.mkdirSync('dist/workspace',{recursive:true})
+ fs.writeFileSync('dist/workspace/index.html',template.replace('</head>','<meta name="robots" content="noindex"></head>'))
  fs.writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
  fs.writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n')
  console.log(urls.length,'static pages')

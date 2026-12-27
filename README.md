@@ -1,6 +1,6 @@
 # AI Arena · 20초 MP4 쇼츠 자동 제작
 
-**[실제 생성 MP4 재생·저장](https://ai-arena-genrank.vercel.app/media/sample.mp4)　 [모바일 화면 시연 14초](https://ai-arena-genrank.vercel.app/media/walkthrough.mp4)　 [웹에서 영상 만들기](https://ai-arena-genrank.vercel.app/?page=make&slug=e-readers-overall-ko)**
+**[실제 생성 MP4 재생·저장](https://ai-arena-genrank.vercel.app/media/sample.mp4)　 [이전 UI 모바일 시연 14초](https://ai-arena-genrank.vercel.app/media/walkthrough.mp4)　 [웹에서 영상 만들기](https://ai-arena-genrank.vercel.app/?page=make&slug=e-readers-overall-ko)**
 
 [AI Arena 열기](https://ai-arena-genrank.vercel.app/) · [영상 소재 탐색](https://ai-arena-genrank.vercel.app/explore) · [전자책 영상 기획서](https://ai-arena-genrank.vercel.app/questions/e-readers-overall-ko?type=change)
 
@@ -20,7 +20,36 @@
 
 [PC 추천](docs/pc-recommend.jpg) · [탐색](docs/pc-explore.jpg) · [기획서](docs/pc-detail.jpg) · [편집기](docs/pc-studio.jpg) · [생성 완료](docs/pc-complete.jpg)
 
-공개 사이트에서 Chrome으로 캡처한 PC 1366×930과 모바일 크기 390×844 화면입니다. 모바일 시연은 이 화면들을 순서대로 편집한 무음 안내 영상입니다. 320px 너비도 별도로 검사했습니다. 실물 스마트폰의 코덱 호환성은 기기에 따라 달라집니다.
+공개 사이트에서 Chrome으로 캡처한 PC 1366×930과 모바일 크기 390×844 화면입니다. 기존 시연 파일은 그대로 유지했습니다. 320·360·430px 너비도 Chrome 모바일 에뮬레이션으로 검사했습니다. 실물 스마트폰의 코덱 호환성은 기기에 따라 달라집니다.
+
+## [내 작업실](https://ai-arena-genrank.vercel.app/workspace)에서 이어 만들기
+
+추천 카드와 기획서에서 소재를 저장하거나 제작 예정 목록에 담습니다. MP4 생성이 끝나면 예정 목록에서 빠지고 제작 기록에 남습니다. 다시 만들면 별도 기록이 생깁니다. 게시 여부는 직접 바꿀 수 있습니다. 최근 제작 탭은 서로 다른 최근 소재 5개를 보여줍니다.
+
+| 소재 저장 | 실제 프레임 진행률 | 제작 기록 |
+|---|---|---|
+| ![저장](docs/mobile-saved.jpg) | ![인코딩](docs/mobile-progress.jpg) | ![기록](docs/mobile-history.jpg) |
+
+[PC 작업실](docs/pc-history.jpg) · [PC 제작 중](docs/pc-progress.jpg) · [작업실 코드](workspace.js)
+
+- 추천식으로 선정한 유형별 최대 3개 안에서 미제작 소재, 관심 분야, 기존 추천 순으로 표시합니다. 제작한 소재는 숨길 수 있습니다.
+- 모델별 TOP 3 대상과 순서를 이전 방문 및 제작 시점과 대조합니다. 회차만 바뀐 경우는 제외합니다. 신규·변경 표시는 현재 탭 세션에 유지합니다.
+- 설정과 작업 기록은 브라우저 로컬 저장소에 남습니다. 브라우저 데이터를 삭제하면 사라집니다. MP4 파일은 직접 저장하세요. 로그인과 기기 간 동기화는 제공하지 않습니다.
+- `node workspace-test.cjs`로 우선 정렬과 저장·숨김을 검사합니다. 개발용 전자책 이전 회차 캐시가 있으면 결과 변경도 재현합니다.
+
+## 디자인과 오류 대응
+
+[웹 스타일](style.css)은 아이보리 #F6F3EB 위에 흰 패널을 두고 브랜드·제작 버튼에는 #6846B6, 보조 강조에는 #E7DDF7을 사용합니다. 미리보기와 버튼은 바깥 그림자, 입력창과 색상 선택은 안쪽 그림자로 구분합니다. 모바일에서는 하단 내비게이션, 두 줄 추천 탭, 세로형 편집기를 씁니다. 영상 색상은 편집기의 독립 설정을 따릅니다.
+
+| 검색 결과 없음 | 지연 안내 | 요청 제한 및 재시도 | 마지막 정상 자료 |
+|---|---|---|---|
+| ![검색](docs/mobile-empty.jpg) | ![지연](docs/state-slow.jpg) | ![제한](docs/state-429.jpg) | ![서버 오류](docs/state-503.jpg) |
+
+[추천 없음](docs/state-none.jpg) · [빈 기록](docs/state-history.jpg) · [자료 누락](docs/state-missing.jpg) · [연결 실패](docs/state-offline.jpg) · [수집 한도](docs/state-limit.jpg) · [수집 실패와 제작 불가 분야](docs/state-error.jpg) · [생성 실패](docs/state-render.jpg) · [인코더 미지원](docs/state-unsupported.jpg)
+
+오류 화면은 [로컬 Chrome 모의 테스트](errors-test.cjs)에서 캡처했습니다. 자료 응답이 1.2초를 넘으면 지연을 안내하며 12초에 중단합니다. catalog.json 요청 실패 시 이전에 검증해 저장한 자료와 측정일을 표시합니다. 첫 방문 등 캐시가 없으면 재시도를 제공합니다. 페이지 전체 오프라인 사용은 지원하지 않습니다.
+
+수집 명령이 실패하면 해당 작업의 .cache/*.status에 오류 종류만 남깁니다. 같은 환경에서 기존 snapshot.json으로 빌드하고 재배포하면 원본 갱신 실패가 표시됩니다. 수집이 성공하면 해당 표시를 지우며 배포본은 다음 배포 때 갱신됩니다.
 
 ## 무엇을 해결하나요?
 
@@ -70,9 +99,14 @@
 
 ### 원문과 공유
 
+[전자책](https://ai-arena-genrank.vercel.app/questions/e-readers-overall-ko) · [AI 음성](https://ai-arena-genrank.vercel.app/questions/ai-voice-generation-tools-ko) · [미스터리](https://ai-arena-genrank.vercel.app/questions/mystery-novels-ever-written-ko) · [Kindle Paperwhite 소재](https://ai-arena-genrank.vercel.app/brands/8886ec21-c2c2-495c-b0bb-cb2b37e35640) · [브랜드 원문](https://www.genrank.com/ko-kr/e/kindle-paperwhite-2)
+
+공개판 173개 URL에서 자바스크립트 실행 전 HTML, 개별 제목과 설명, canonical, OG 이미지 주소 및 JPEG 응답을 확인했습니다. 내 작업실은 개인용이라 색인에서 제외합니다. 모델별 카드와 자체 집계는 질문 원문을, 대상명은 관련 기획서 목록을 연결합니다. 대상 152개 중 62개는 브랜드 원문도 연결하고 나머지 90개는 개별 주소 미확인으로 질문 원문을 안내합니다. 외부 페이지 전체의 응답은 검증하지 못했습니다.
+
+
 - [제품 영상 소재](https://ai-arena-genrank.vercel.app/categories/products) · [제품 원문](https://www.genrank.com/ko-kr/c/products) · [전자책 질문 원문](https://www.genrank.com/ko-kr/q/e-readers-overall-ko)
 - 브랜드 주소는 이름으로 추측하지 않습니다. 첫 제출 표본에 slug가 빠진 대상은 [공식 사이트에서 확인한 링크와 ID 매핑](brands.json)을 사용합니다. 개별 주소가 없는 대상은 질문 원문에서 확인할 수 있습니다. 이후 수집에서는 API의 대상 slug를 보존합니다. 원본 페이지는 회차가 갱신되면 제출판과 순위가 다를 수 있습니다.
-- [사이트맵](https://ai-arena-genrank.vercel.app/sitemap.xml)에는 홈, 탐색, 카테고리 3개, 질문 16개가 포함됩니다. [정적 생성 코드](seo.cjs)가 해당 페이지별 HTML 본문과 제목, 설명, canonical, OG 이미지, 공유 메타데이터를 만듭니다. 기존 쿼리 주소도 브라우저에서 열립니다.
+- [사이트맵](https://ai-arena-genrank.vercel.app/sitemap.xml)에는 홈, 탐색, 카테고리 3개, 질문 16개, 브랜드·추천 대상 152개가 포함됩니다. [정적 생성 코드](seo.cjs)가 해당 페이지별 HTML 본문과 제목, 설명, canonical, OG 이미지, 공유 메타데이터를 만듭니다. 기존 쿼리 주소도 브라우저에서 열립니다.
 
 ## 구조
 
