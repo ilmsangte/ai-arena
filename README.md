@@ -23,7 +23,15 @@ AI Arena는 GenRank의 한 질문에서 **여러 편의 쇼츠**를 발굴합니
 한국판 완료 회차가 같으면 목록과 답변을 다시 받지 않습니다. 새 회차에서는 기존 캐시를 이전 회차 자료로 보존합니다. 다건 응답은 질문 수만큼 한도에 반영되므로 남은 일·월 한도를 확인합니다. 수집 중 오류 또는 한도 초과 시 기존 공개판은 그대로 유지합니다. 429는 Retry-After 이후 수동 재실행합니다. 공개 앱에서는 정적 catalog.json만 읽습니다.
 
 
-**화면 증빙**　[공개 홈](https://ai-arena-genrank.vercel.app/) · [모바일 기획서](docs/batch-mobile-select.jpg) · [편집](docs/batch-mobile-studio.jpg) · [진행](docs/batch-mobile-progress.jpg) · [완성](docs/batch-mobile-results.jpg) · [자체 제작](docs/custom-mobile-data.jpg) · [작업실](docs/mobile-history.jpg) · [오류 대응](#디자인과-오류-대응)
+## 공개 서비스 모바일 검증
+
+Chrome 모바일 뷰포트 390×844에서 [공개 홈](https://ai-arena-genrank.vercel.app/)의 샘플을 재생하고 보드게임 질문으로 5편을 제작했습니다. ZIP 안의 MP4 5개와 작업실 기록 5건을 확인했습니다. 실기기 검증은 포함하지 않습니다.
+
+[홈](docs/live/home.jpg) · [추천](docs/live/discover.jpg) · [선택](docs/live/select.jpg) · [일괄 설정](docs/live/batch.jpg) · [편집](docs/live/editor.jpg) · [진행](docs/live/progress.jpg) · [완성](docs/live/complete.jpg) · [작업실](docs/live/workspace.jpg) · [자체 제작](docs/live/custom.jpg) · [국가별 출처](docs/live/sources.jpg) · [오류 재현](#디자인과-오류-대응)
+
+<img src="docs/live/home.jpg" width="30%" alt="첫 화면의 실제 샘플"> <img src="docs/live/select.jpg" width="30%" alt="한 질문에서 5편 선택"> <img src="docs/live/complete.jpg" width="30%" alt="MP4 및 게시 자료">
+
+재현하려면 Chrome이 설치된 환경에서 `TEST_URL`을 `https://ai-arena-genrank.vercel.app/`로 지정하고 `node release-check.cjs`와 `node seo-test.cjs`를 실행합니다. 초기 HTML 검사는 브라우저 JavaScript를 실행하지 않습니다.
 
 **초기 HTML 확인**　[홈 소스](index.html)는 공개 스냅샷으로 만든 정적 HTML입니다. [정적 생성기](seo.cjs)가 [템플릿](template.html)과 [페이지 렌더러](ui.js)로 질문·분야·브랜드·종합 분석을 빌드합니다. `node build.cjs --publish-html`로 저장소의 홈도 동기화합니다. 브라우저는 기본 페이지 위에 개인화와 편집 기능을 연결합니다. [검사 코드](seo-test.cjs) · [16문항 분석과 원문](https://ai-arena-genrank.vercel.app/reports/sectors) · [이전 회차 비교](https://ai-arena-genrank.vercel.app/questions/e-readers-overall-ko?kind=change) · [한국·북미 비교](https://ai-arena-genrank.vercel.app/questions/apps-organizing-personal-life-ko?kind=market)
 
