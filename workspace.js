@@ -19,7 +19,7 @@ function save(){
  if(!put(key,state)&&!$('#storeError'))document.querySelector('header').insertAdjacentHTML('afterend','<p id="storeError" class="alert" role="alert">브라우저 저장이 차단되어 이번 화면에서만 변경됩니다. 저장 공간과 권한을 확인하세요.</p>')
 }
 function mark(q){
- return [changes[q.slug],done(q)?'제작 완료':records(q).length?'이전 결과 제작함':'',liked(q)?'관심 분야':''].filter(Boolean).map(v=>'<small class="pill">'+v+'</small>').join(' ')
+ return [changes[q.slug],done(q)?'제작 완료':records(q).length?'이전 결과 제작함':'미제작',liked(q)?'관심 분야':''].filter(Boolean).map(v=>'<small class="pill">'+v+'</small>').join(' ')
 }
 function tools(q){
  const saved=state.saved.includes(uid(q)),planned=state.plans.includes(uid(q))
@@ -32,9 +32,9 @@ function filters(){
  return '<div class="filters"><span>관심 분야</span>'+catalog.categories.map(c=>button('interests',escape(c.name.split(' ')[0]),c.id,state.interests.includes(c.id))).join('')+button('hide',state.hide?'✓ 제작한 소재 숨김':'제작한 소재 숨기기','',state.hide)+'</div>'
 }
 function line(q,record){
- const slug=encodeURIComponent(q.slug),link=(q.survey?'/?page=detail&slug=survey&':'/questions/'+slug+'?')+'kind='+q.story.kind
+ const slug=encodeURIComponent(q.slug),link=q.survey?'/reports/'+q.story.kind:'/questions/'+slug+'?kind='+q.story.kind
  const status=record?button('published',record.published?'게시 완료 ✓':'게시 완료로 표시',record.id,record.published):tools(q)
- return `<div class="workline">${q.survey?'<b>분석</b>':`<img src="/media/${q.story.poster||slug+'.jpg'}" alt="" width="54" height="96">`}<div><a class="workTitle" href="${link}">${q.story.label} · ${escape(q.question)}</a><small>${escape(q.week)}</small>
+ return `<div class="workline">${q.survey?'<b>분석</b>':`<img src="/media/${q.story.poster||slug+'.jpg'}" alt="" width="54" height="96">`}<div><a class="workTitle" href="${link}">${q.story.label} · ${escape(q.question)}</a><small>${escape(q.week)}</small> ${q.survey?'<a class="origin" href="'+link+'#script">문항별 원문</a>':'<a class="origin" href="https://www.genrank.com/ko-kr/q/'+slug+'">GenRank.com · 질문 원문</a>'}
  ${record?'<p>'+new Date(record.at).toLocaleString('ko-KR')+' · '+escape(record.comparison?.dates||record.week)+' · '+(record.published?'게시 완료':'영상 생성 완료 · 미게시')+'</p>':''}${status}</div>
  ${q.ready?'<a class="tool launch" href="/?page=make&slug='+slug+'&kind='+q.story.kind+'">'+(records(q).length?'다시 제작':'영상 만들기')+'</a>':'현재 제작 불가'}</div>`
 }

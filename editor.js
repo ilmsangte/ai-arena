@@ -47,8 +47,8 @@ export function copyFor(q){
  const s=q.story,k=s.kind
  const hooks={battle:'AI 6곳에 같은 질문을 했습니다.',conflict:s.title,unity:'AI 6곳 모두 같은 1위를 골랐습니다.',reverse:'1위 표가 가장 많아도 종합 1위가 아닐 수 있습니다.',hidden:'1위 표만 보면 놓치는 추천이 있습니다.',solo:'다른 다섯 곳은 고르지 않은 1위가 있습니다.',change:'한 주 사이에 어떤 순위가 바뀌었을까요?',market:'한국과 북미의 추천은 어떻게 다를까요?',sectors:s.title,pairs:s.title,unique:s.title}
  const title=q.survey?s.title+' | '+q.question:q.question+' · '+({battle:'AI 6곳의 TOP 3',unity:'6곳 만장일치 1위는 '+q.rows[0].answers[0].name,market:'한국 vs 북미의 1위',reverse:'최다 득표자를 앞선 '+s.scenes.at(-1)?.rows[0][0].replace(/^1위\s+/,'')}[k]||s.title)
- const source=q.survey?'https://www.genrank.com/ko-kr/':'https://www.genrank.com/ko-kr/q/'+q.slug
- const url=q.survey?'/?page=detail&slug=survey&kind='+k:'/questions/'+q.slug+'?kind='+k
+ const source=q.survey?'문항별 원문 https://ai-arena-genrank.vercel.app/reports/'+k+'#script':'https://www.genrank.com/ko-kr/q/'+q.slug
+ const url=q.survey?'/reports/'+k:'/questions/'+q.slug+'?kind='+k
  const tags=['AI추천','GenRank','AIArena',s.label.replaceAll(' ',''),({products:'제품추천',software:'소프트웨어',content:'콘텐츠추천'})[q.category]||'데이터분석']
  return {hook:hooks[k]||s.title,title,caption:[q.question,s.fact,k==='battle'||k==='reverse'?'AI Arena 배점 · 1위 3점, 2위 2점, 3위 1점':s.why,k==='market'?'시장별 모델 구성과 측정일이 다릅니다.':q.survey?'분석 표본 안에서의 결과입니다.':'',s.dates||'측정 회차 '+q.week,'출처: GenRank.com · AI Arena 자체 집계',source,s.comparison&&k==='market'?'https://www.genrank.com/en-us/q/'+s.comparison.slug:'','분석 근거 '+'https://ai-arena-genrank.vercel.app'+url,'\n#'+tags.join(' #')].filter(Boolean).join('\n')}
 }

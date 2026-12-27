@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="GenRank.com의 AI 추천 데이터를 분석하고 질문 하나에서 여러 편의 20초 MP4 쇼츠를 제작하는 AI Arena"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236846B6'/%3E%3Cpath d='M5 26L16 5L27 26H21L16 16L11 26Z' fill='white'/%3E%3C/svg%3E"><title>AI Arena · 쇼츠 스튜디오</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="wrap"><a class="brand" href="/"><svg width="33" height="32" viewBox="0 0 34 32" fill="currentColor"><path d="M1 29 14 3h8L9 29zm13 0 10-20 10 20zm7-5h6l-3-6z" fill-rule="evenodd"/></svg>AI Arena</a><nav><a href="/">홈</a><a href="/explore">영상 소재 탐색</a><a href="/?page=settings">영상 설정</a><a href="/workspace">내 작업실</a></nav></div></header>
+<main></main><footer>AI Arena · <a href="/explore">영상 소재 탐색</a></footer>
+<template id="studio"><div class="studio"><article><canvas width="1080" height="1920"></canvas><video hidden playsinline controls></video><div class="controls"><button id="play">▶ 재생</button><input aria-label="미리보기 위치" type="range" id="seek" min="0" max="19.99" step=".01" value="3.2"></div></article>
+<section class="panel editor"><div class="line"><h2>영상 설정</h2><small>1080 × 1920 · 30 FPS</small></div>
+<fieldset><div class="line"><b>디자인 프리셋</b><small id="themeName"></small></div><div id="themes"></div>
+<button id="myTheme" class="tool" hidden>나만의 프리셋 불러오기</button>
+<label>채널 이름<input id="channel" maxlength="24" value="AI Arena"></label><label>채널 아이콘<span class="upload"><span id="iconName">이미지 선택</span><input id="icon" type="file" accept="image/png,image/jpeg,image/webp"></span></label><button type="button" id="clear">기본 아이콘으로 변경</button>
+
+<label>AI 배치<select id="layout"><option value="2">2열 × 3줄</option><option value="1">1열 × 6줄</option></select></label>
+
+<label>진행 속도<select id="speed"><option value="fast">빠르게</option><option value="normal" selected>기본</option><option value="slow">여유롭게</option></select></label>
+<section id="music" aria-label="배경음악 설정"></section>
+<details id="advanced"><summary>세부 설정</summary>
+<h3>색상과 표시</h3>
+<label>공개 순서<select id="order"><option value="1">1위 → 2위 → 3위</option><option value="3">3위 → 2위 → 1위</option></select></label>
+<label>영상 배경<input type="color" id="bg" value="#101422"></label><label>채널 바<input type="color" id="bar" value="#242b43"></label><label>콘텐츠 셀<input type="color" id="cell" value="#202842"></label><label>결과 강조색<input id="winner" type="color" value="#bcff58"></label><label>자막 색상<input id="caption" type="color" value="#ffffff"></label><label>자막 대비<select id="contrast"><option value="auto">자동</option><option value="manual">지정 색상</option></select></label>
+<button class="tool" id="saveTheme">나만의 프리셋으로 저장</button><small id="themeMessage" role="status"></small>
+<hr><label><b>인트로 추가</b><input type="checkbox" id="intro"></label>
+<div id="opening" hidden><label>문구 방식<select id="introMode"><option value="auto">자동 생성</option><option value="custom">직접 입력</option></select></label>
+<textarea id="introText" aria-label="인트로 문구" maxlength="64" rows="2"></textarea></div>
+<label><b>아웃트로 추가</b><input id="outro" type="checkbox"></label>
+<div id="ending" hidden><label>채널 이름과 아이콘 표시<input type="checkbox" id="identity" checked></label>
+<label>마무리 문구<input id="closing" maxlength="48" value="시청해 주셔서 감사합니다."></label>
+<label>댓글 유도 문구<input id="comment" maxlength="48" value="여러분의 선택은?"></label></div>
+<hr><h3>오디오</h3><div id="volumeSlot"></div>
+<label>등장 효과음<input type="checkbox" id="fxOn" checked></label>
+<div class="musicVolume"><label for="fxVolume">효과음 음량</label><input id="fxVolume" type="range" value="100"><output id="fxValue"></output></div>
+</details></fieldset>
+<p id="notice">설정은 이 브라우저에 자동 저장됩니다.</p>
+<div class="exportBox"><div class="line"><b id="length"></b><button class="primary" id="make" disabled>영상 생성</button></div>
+<p id="status" role="status"></p><progress hidden id="meter" aria-label="영상 렌더링"></progress></div>
+<a class="primary" id="save" hidden download="AI-Arena.mp4">MP4 저장</a>
+<section id="post" hidden><h2>게시 준비</h2>
+<div class="line"><label for="titleText">추천 제목</label><button class="tool" data-copy="titleText">제목 복사</button></div>
+<textarea rows="2" id="titleText"></textarea>
+<div class="line"><label for="captionText">캡션과 해시태그</label><button class="tool" data-copy="captionText">캡션 복사</button></div>
+<textarea id="captionText" rows="9"></textarea><p role="status" id="copyState"></p>
+<button class="tool" id="saveText">제목과 캡션 저장 (.txt)</button></section>
+<a class="origin" id="savedRecord" hidden href="/workspace?view=history">제작 기록 보기 →</a></section></div></template>
+<script type="module" src="/ui.js"></script></body></html>

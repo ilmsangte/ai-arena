@@ -1,8 +1,31 @@
 # AI Arena · 질문은 하나, 쇼츠는 여러 편
 
-AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이야기**를 찾고 한 번의 설정으로 여러 편의 MP4와 게시용 문구를 만드는 크리에이터 도구입니다. [공모전 제출 설명](SUBMISSION.md) · [보드게임 질문으로 5편 만들기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko?kind=reverse) · [16문항 분석](https://ai-arena-genrank.vercel.app/?page=detail&slug=survey&kind=pairs)
+AI Arena는 GenRank의 한 질문에서 **여러 편의 쇼츠**를 발굴합니다. 크리에이터가 원하는 소재를 한꺼번에 선택하고 프리셋·BGM을 한 번 설정하면 영상별 MP4, 제목, 캡션을 ZIP으로 받습니다. 다음 방문에는 저장한 설정과 작업실 기록을 이어 쓰며, 직접 입력한 표도 같은 편집기에서 제작할 수 있습니다. [공모전 제출 설명](SUBMISSION.md) · [보드게임 질문으로 5편 만들기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko?kind=reverse) · [16문항 분석](https://ai-arena-genrank.vercel.app/reports/pairs)
 
 **[서비스 열기](https://ai-arena-genrank.vercel.app/) · [최신 역전 영상 MP4](https://ai-arena-genrank.vercel.app/media/board-games-reversal.mp4) · [5편 선택](docs/batch-select.jpg) · [일괄 제작 결과](docs/batch-results.jpg) · [자체 제작](https://ai-arena-genrank.vercel.app/?page=custom)**
+
+**실행**　Node.js 24 이상에서 `npm ci` 후 `npm start` → [로컬 홈](http://127.0.0.1:4174/). 일반 사용과 Vercel 정적 배포에는 키가 필요 없습니다. 데이터를 갱신할 때만 로컬 수집기에서 `GENRANK_API_KEY`를 읽습니다. [환경 변수 예시](.env.example)
+
+## 실제 사용한 GenRank API
+
+[공식 API v2](https://www.genrank.com/data/api) 기본 주소는 https://www.genrank.com/api/v2 입니다. 아래 경로는 모두 GET 요청이며 인증 헤더는 로컬 수집 프로세스에서만 설정합니다.
+
+| 실제 API 경로 | 수집 목적 | 사용자 화면과 처리 |
+|---|---|---|
+| `GET /api/v2/runs?language=ko` | 완료된 한국 전국판 회차 확인 | 홈과 영상 기획서의 기준 회차, 중복 수집 방지 |
+| `GET /api/v2/categories/{key}/questions?limit=200&language=ko` | products, software, content의 첫 페이지에서 질문, 분류, rank.score 확인 | 영상 소재 탐색, 분야별 정렬, 소재 점수의 분야 내 상대값 |
+| `GET /api/v2/questions/results?slugs={쉼표로 연결한 slug}&language=ko` | 선별한 질문의 최신 AI 서비스별 대상 ID, 순번, 측정일 수집 | 6곳의 TOP 3 검증, 썸네일·영상 기획서·영상·의견 충돌과 만장일치 분석 |
+| `GET /api/v2/questions/{slug}/results?week={YYYY-MM-DD}&language=ko` | 로컬에 없는 직전 주 질문 결과 보충 | 자체 종합 순위 급변 근거 |
+| `GET /api/v2/questions/{slug}/results?language=en` | 사전에 매칭한 북미 질문 결과 수집 | 국가별 차이 카드와 기획서 비교 근거 |
+
+[한국판 수집 코드](fetch.cjs) · [이전 회차 및 북미 수집](compare.cjs) · [추천식](discover.cjs) · [점수 합산](rank.js)
+
+한국판 완료 회차가 같으면 목록과 답변을 다시 받지 않습니다. 새 회차에서는 기존 캐시를 이전 회차 자료로 보존합니다. 다건 응답은 질문 수만큼 한도에 반영되므로 남은 일·월 한도를 확인합니다. 수집 중 오류 또는 한도 초과 시 기존 공개판은 그대로 유지합니다. 429는 Retry-After 이후 수동 재실행합니다. 공개 앱에서는 정적 catalog.json만 읽습니다.
+
+
+**화면 증빙**　[공개 홈](https://ai-arena-genrank.vercel.app/) · [모바일 기획서](docs/batch-mobile-select.jpg) · [편집](docs/batch-mobile-studio.jpg) · [진행](docs/batch-mobile-progress.jpg) · [완성](docs/batch-mobile-results.jpg) · [자체 제작](docs/custom-mobile-data.jpg) · [작업실](docs/mobile-history.jpg) · [오류 대응](#디자인과-오류-대응)
+
+**초기 HTML 확인**　[홈 소스](index.html)는 공개 스냅샷으로 만든 정적 HTML입니다. [정적 생성기](seo.cjs)가 [템플릿](template.html)과 [페이지 렌더러](ui.js)로 질문·분야·브랜드·종합 분석을 빌드합니다. `node build.cjs --publish-html`로 저장소의 홈도 동기화합니다. 브라우저는 기본 페이지 위에 개인화와 편집 기능을 연결합니다. [검사 코드](seo-test.cjs) · [16문항 분석과 원문](https://ai-arena-genrank.vercel.app/reports/sectors) · [이전 회차 비교](https://ai-arena-genrank.vercel.app/questions/e-readers-overall-ko?kind=change) · [한국·북미 비교](https://ai-arena-genrank.vercel.app/questions/apps-organizing-personal-life-ko?kind=market)
 
 ## 한 질문에서 발견한 다섯 가지 이야기
 
@@ -43,7 +66,7 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
 
 [자체 합성 음악 10곡과 사용 범위](MUSIC.md) · [PC 설정](docs/bgm-pc.jpg) · [모바일 설정](docs/bgm-mobile.jpg)
 
-영상 설정에서 곡을 들어보고 이름을 눌러 선택합니다. 기본 Arena 35%이며 배경음악을 끄면 순위 효과음만 남습니다. 설정은 브라우저에 저장됩니다. 기존 공개 샘플과 이전 시연 영상은 변경하지 않았습니다.
+영상 설정에서 곡을 들어보고 이름을 눌러 선택합니다. 기본 Arena 35%이며 배경음악을 끄면 순위 효과음만 남습니다. 설정은 브라우저에 저장됩니다. 홈은 이번 회차의 보드게임 역전 영상을 재생합니다. 기존 전자책 샘플과 이전 시연 영상 파일은 유지했습니다.
 
 ## 1위 표가 가장 많은 할리갈리는 왜 2위일까?
 
@@ -152,7 +175,7 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
 |---|---|---|---|
 | ![검색](docs/mobile-empty.jpg) | ![지연](docs/state-slow.jpg) | ![제한](docs/state-429.jpg) | ![서버 오류](docs/state-503.jpg) |
 
-[추천 없음](docs/state-none.jpg) · [빈 기록](docs/state-history.jpg) · [자료 누락](docs/state-missing.jpg) · [연결 실패](docs/state-offline.jpg) · [수집 한도](docs/state-limit.jpg) · [수집 실패와 제작 불가 분야](docs/state-error.jpg) · [생성 실패](docs/state-render.jpg) · [인코더 미지원](docs/state-unsupported.jpg)
+[분야 데이터 없음](docs/state-category-empty.jpg) · [추천 없음](docs/state-none.jpg) · [빈 기록](docs/state-history.jpg) · [자료 누락](docs/state-missing.jpg) · [연결 실패](docs/state-offline.jpg) · [수집 한도](docs/state-limit.jpg) · [수집 실패와 제작 불가 분야](docs/state-error.jpg) · [생성 실패](docs/state-render.jpg) · [인코더 미지원](docs/state-unsupported.jpg)
 
 오류 화면은 [로컬 Chrome 모의 테스트](errors-test.cjs)에서 캡처했습니다. 자료 응답이 1.2초를 넘으면 지연을 안내하며 12초에 중단합니다. catalog.json 요청 실패 시 이전에 검증해 저장한 자료와 측정일을 표시합니다. 첫 방문 등 캐시가 없으면 재시도를 제공합니다. 페이지 전체 오프라인 사용은 지원하지 않습니다.
 
@@ -188,32 +211,16 @@ AI Arena는 한 질문에 담긴 여러 AI의 추천에서 **서로 다른 이�
 
 홈 탭별 최대 3개를 표시합니다. 역전은 득표 차와 점수 차, 숨은 추천은 2·3위 빈도, 소수 의견은 단독 추천 모델 비율로 정렬합니다. 이전 주 비교 1건, 한국·북미 비교 2건을 확보했습니다. 북미판은 2026-12-01 측정이며 한국과 측정 시점 및 AI 구성이 다릅니다. 랭킹 변화와 국가별 대결 영상에는 두 표본이 모두 포함됩니다.
 
-## 실제 사용한 GenRank API
-
-[공식 API v2](https://www.genrank.com/data/api) 기본 주소는 https://www.genrank.com/api/v2 입니다. 아래 경로는 모두 GET 요청이며 인증 헤더는 로컬 수집 프로세스에서만 설정합니다.
-
-| 실제 API 경로 | 수집 목적 | 사용자 화면과 처리 |
-|---|---|---|
-| `/runs?language=ko` | 완료된 한국 전국판 회차 확인 | 홈과 영상 기획서의 기준 회차, 중복 수집 방지 |
-| `/categories/{key}/questions?limit=200&language=ko` | products, software, content의 첫 페이지에서 질문, 분류, rank.score 확인 | 영상 소재 탐색, 분야별 정렬, 소재 점수의 분야 내 상대값 |
-| `/questions/results?slugs={쉼표로 연결한 slug}&language=ko` | 선별한 질문의 최신 AI 서비스별 대상 ID, 순번, 측정일 수집 | 6곳의 TOP 3 검증, 썸네일·영상 기획서·영상·의견 충돌과 만장일치 분석 |
-| `/questions/{slug}/results?week={YYYY-MM-DD}&language=ko` | 로컬에 없는 직전 주 질문 결과 보충 | 자체 종합 순위 급변 근거 |
-| `/questions/{slug}/results?language=en` | 사전에 매칭한 북미 질문 결과 수집 | 국가별 차이 카드와 기획서 비교 근거 |
-
-[한국판 수집 코드](fetch.cjs) · [이전 회차 및 북미 수집](compare.cjs) · [추천식](discover.cjs) · [점수 합산](rank.js)
-
-한국판 완료 회차가 같으면 목록과 답변을 다시 받지 않습니다. 새 회차에서는 기존 캐시를 이전 회차 자료로 보존합니다. 다건 응답은 질문 수만큼 한도에 반영되므로 남은 일·월 한도를 확인합니다. 수집 중 오류 또는 한도 초과 시 기존 공개판은 그대로 유지합니다. 429는 Retry-After 이후 수동 재실행합니다. 공개 앱에서는 정적 catalog.json만 읽습니다.
-
-### 원문과 공유
+## 원문과 공유
 
 [전자책](https://ai-arena-genrank.vercel.app/questions/e-readers-overall-ko) · [AI 음성](https://ai-arena-genrank.vercel.app/questions/ai-voice-generation-tools-ko) · [미스터리](https://ai-arena-genrank.vercel.app/questions/mystery-novels-ever-written-ko) · [Kindle Paperwhite 소재](https://ai-arena-genrank.vercel.app/brands/8886ec21-c2c2-495c-b0bb-cb2b37e35640) · [브랜드 원문](https://www.genrank.com/ko-kr/e/kindle-paperwhite-2)
 
-공개판 173개 URL에서 자바스크립트 실행 전 HTML, 개별 제목과 설명, canonical, OG 이미지 주소 및 JPEG 응답을 확인했습니다. 내 작업실은 개인용이라 색인에서 제외합니다. 모델별 카드와 자체 집계는 질문 원문을, 대상명은 관련 기획서 목록을 연결합니다. 대상 152개 중 62개는 브랜드 원문도 연결하고 나머지 90개는 개별 주소 미확인으로 질문 원문을 안내합니다. 릴리스 검사에서 대표 질문·브랜드·카테고리의 원문 주소를 대조했습니다. 외부 사이트가 테스트 환경의 직접 요청에 HTTP 403·429를 반환해 해당 원문들의 열람 여부는 확인하지 못했습니다.
+정적 176개 URL에서 자바스크립트 실행 전 HTML, 개별 제목과 설명, canonical, OG 이미지 주소 및 JPEG 응답을 확인했습니다. 내 작업실은 개인용이라 색인에서 제외합니다. 모델별 카드와 자체 집계는 질문 원문을, 대상명은 관련 기획서 목록을 연결합니다. 대상 152개 중 62개는 브랜드 원문도 연결하고 나머지 90개는 개별 주소 미확인으로 질문 원문을 안내합니다. 릴리스 검사에서 대표 질문·브랜드·카테고리의 원문 주소를 대조했습니다. 외부 사이트가 테스트 환경의 직접 요청에 HTTP 403·429를 반환해 해당 원문들의 열람 여부는 확인하지 못했습니다.
 
 
 - [제품 영상 소재](https://ai-arena-genrank.vercel.app/categories/products) · [제품 원문](https://www.genrank.com/ko-kr/c/products) · [전자책 질문 원문](https://www.genrank.com/ko-kr/q/e-readers-overall-ko)
 - 브랜드 주소는 이름으로 추측하지 않습니다. 첫 제출 표본에 slug가 빠진 대상은 [공식 사이트에서 확인한 링크와 ID 매핑](brands.json)을 사용합니다. 개별 주소가 없는 대상은 질문 원문에서 확인할 수 있습니다. 이후 수집에서는 API의 대상 slug를 보존합니다. 원본 페이지는 회차가 갱신되면 제출판과 순위가 다를 수 있습니다.
-- [사이트맵](https://ai-arena-genrank.vercel.app/sitemap.xml)에는 홈, 탐색, 카테고리 3개, 질문 16개, 브랜드·추천 대상 152개가 포함됩니다. [정적 생성 코드](seo.cjs)가 해당 페이지별 HTML 본문과 제목, 설명, canonical, OG 이미지, 공유 메타데이터를 만듭니다. 기존 쿼리 주소도 브라우저에서 열립니다.
+- [사이트맵](https://ai-arena-genrank.vercel.app/sitemap.xml)에는 홈, 탐색, 카테고리 3개, 질문 16개, 브랜드·추천 대상 152개, 종합 분석 3개가 포함됩니다. [정적 생성 코드](seo.cjs)가 해당 페이지별 HTML 본문과 제목, 설명, canonical, OG 이미지, 공유 메타데이터를 만듭니다. 기존 쿼리 주소도 브라우저에서 열립니다.
 
 ## 구조
 

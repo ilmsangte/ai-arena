@@ -4,7 +4,8 @@ import {storyboard} from './story-frame.js'
 import {Output,BufferTarget,Mp4OutputFormat,CanvasSource,AudioBufferSource} from '/b.js'
 const $=s=>document.querySelector(s), canvas=$('canvas'), c=canvas.getContext('2d',{alpha:false}), status=$('#status'),seek=$('#seek'),play=$('#play'),make=$('#make'),video=$('video'),link=$('#save')
 import {tally} from './rank.js'
-export async function init(data,items=[data],script){
+export async function init(data,items=[data],script,credit=()=>''){
+if(!data.custom&&items.length===1)$('#post').insertAdjacentHTML('beforeend',credit(data))
 let pack,overrideSpeed=''
 let top
 let story=data.story?.scenes.length?storyboard(data.story):null
@@ -268,7 +269,7 @@ if(items.length>1){
  const {batch}=await import('./batch.js')
  const stop=()=>{halt();music.stop()}
  pack=batch(items,{
- settings:()=>prefs,render,stop,
+ settings:()=>prefs,render,stop,credit,
  show(job){
  stop();data=job.q;copy=copyFor(data);overrideSpeed=job.speed
  for(const id of ['layout','order'])$('#'+id).closest('label').hidden=data.custom?id==='order':data.story.kind!=='battle'

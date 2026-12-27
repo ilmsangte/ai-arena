@@ -114,6 +114,7 @@ export function batch(items,api){
  }
  })
  }
+ if(r&&!j.q.custom)card.insertAdjacentHTML('beforeend',api.credit(j.q))
  results.append(card)
  }
  }

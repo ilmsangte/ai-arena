@@ -14,6 +14,7 @@ const assert=require('node:assert/strict'),{parseHTML}=require('linkedom')
  assert.equal(d.querySelector('link[rel=canonical]').href,url)
  if(url.includes('/questions/')){assert.equal(d.querySelectorAll('.models .answer').length,18);assert(d.querySelector('.credit a').href.includes('/q/'))}
  else if(url.includes('/brands/'))assert(d.querySelector('.answer')&&d.querySelector('a[href^="/questions/"]'))
+ else if(url.includes('/reports/'))assert(d.querySelector('#script')&&d.querySelectorAll('#script a[href*="/ko-kr/q/"]').length>=16)
  else assert(d.querySelector('.row'))
  }}))
  console.log(urls.length,titles.size,descriptions.size,images.size)
