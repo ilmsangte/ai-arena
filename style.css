@@ -310,3 +310,4 @@ details a{text-decoration:underline}
  .show .screen{width:min(20svh,186px);margin:3px auto}
  .show .actions{margin-top:0}
 }
+@media(min-width:721px) and (max-width:800px){.screen:before{right:-3%}}

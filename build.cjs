@@ -41,3 +41,5 @@ for(const file of ['board-games-reversal.mp4','sample.mp4','sample.jpg',...clean
 require('./seo.cjs')(clean,tally)
 fs.copyFileSync('media/walkthrough.mp4',dir+'media/walkthrough.mp4')
 fs.writeFileSync(dir+'404.html','<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>영상 소재를 찾을 수 없습니다 | AI Arena</title><link rel="stylesheet" href="/style.css"><main class="wrap inner"><h1>영상 소재를 찾을 수 없습니다.</h1><p>주소가 바뀌었거나 공개되지 않은 질문입니다.</p><a class="primary" href="/explore">영상 소재 탐색</a></main></html>')
+
+require('./verification.cjs')()

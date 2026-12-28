@@ -1,0 +1,45 @@
+// Compile only reviewed repository documents. No request-time rendering.
+const fs=require('node:fs')
+const {marked}=require('marked')
+const {parseHTML}=require('linkedom')
+const root='https://github.com/ilmsangte/ai-arena/blob/main/'
+const dir='dist/verification'
+function article(file){
+ const md=fs.readFileSync(file,'utf8').split('## 로컬 실행')[0]
+ const {document:d}=parseHTML('<html><body>'+marked.parse(md)+'</body></html>')
+ for(const a of d.querySelectorAll('a[href]')){
+ const u=new URL(a.href,root+file)
+ if(!u.href.startsWith(root))continue
+ const path=u.href.slice(root.length)
+ if(!fs.existsSync(path))throw Error('Missing evidence: '+path)
+ if(path.endsWith('.jpg')){
+ fs.mkdirSync(dir+'/images',{recursive:true})
+ const name=path.split('/').pop()
+ fs.copyFileSync(path,dir+'/images/'+name)
+ a.href='/verification/images/'+name
+ }else a.href=u.href
+ }
+ for(const h of d.querySelectorAll('h1'))h.outerHTML='<h2>'+h.textContent+'</h2>'
+ return d.body.innerHTML
+}
+function emit(path,title,body){
+ const dest=dir+path
+ fs.mkdirSync(dest,{recursive:true})
+ fs.writeFileSync(dest+'/index.html',`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>${title} | AI Arena</title><link rel="stylesheet" href="/style.css">
+ <style>main{max-width:1100px;margin:auto;padding:30px 5% 90px;line-height:1.7;overflow-wrap:anywhere}main a{color:#59359d;text-decoration:underline}h2{margin:40px 0 12px}h3{margin-top:24px}table{display:block;overflow:auto;background:white;border-radius:12px}td,th{min-width:135px;padding:12px;border-bottom:1px solid #e3ded6;text-align:left;vertical-align:top}th{background:#e7ddf7}main .busy{position:static;transform:none;width:auto}main .alert{width:100%}main img{width:100%;border-radius:12px}figure{margin:14px 0;width:min(45%,300px);display:inline-block;vertical-align:top}</style></head><body>
+ <main><a href="/">AI Arena 홈</a> · <a href="/verification">서비스 검증</a> · <a href="/verification/errors">오류 재현</a> · <a href="${root}EVALUATION.md">GitHub 근거</a>
+ <h1>${title}</h1>${body}</main></body></html>`)
+}
+module.exports=()=>{
+ fs.cpSync('media/proof','dist/media/proof',{recursive:true})
+ const docs=['VIDEO-RESULTS','DATA-FINDINGS','USER-WORKFLOW','MOBILE-VERIFICATION','ERROR-HANDLING','SEO-VERIFICATION']
+ const content=docs.map(id=>'<section id="'+id+'">'+article('docs/'+id+'.md')+'</section>')
+ emit('','쇼츠 제작 과정과 검증 자료',article('README.md')+docs.map(id=>'<a href="#'+id+'">'+({'VIDEO-RESULTS':'MP4 5편','DATA-FINDINGS':'계산표','USER-WORKFLOW':'재방문','MOBILE-VERIFICATION':'모바일','ERROR-HANDLING':'오류','SEO-VERIFICATION':'초기 HTML'})[id]+'</a>').join(' · ')+content.join('')+
+ '<figure><img alt="모바일 편집" loading="lazy" src="/verification/images/studio390.jpg"></figure> <figure><img alt="게시 준비" loading="lazy" src="/verification/images/complete.jpg"></figure>'+article('EVALUATION.md'))
+ const samples=Object.entries(require('./docs/states.json')).map(([id,html])=>{
+ if(/<script| on\w+=|javascript:|<iframe/i.test(html))throw Error(id)
+ return '<h3>'+({429:'HTTP 429',503:'HTTP 503',slow:'응답 지연',offline:'오프라인',category:'빈 카테고리',empty:'제작 불가',search:'검색 결과 없음',refresh:'갱신 실패',render:'영상 생성 실패'})[id]?.toString()+'</h3>'+html.replace('<button ','<button disabled ')
+ })
+ emit('/errors','오류 안내와 복구 검증','<p>테스트로 재현한 상태입니다. 실제 장애가 아닙니다. 서비스가 출력한 HTML을 보존했습니다. 여기서는 다시 시도 버튼이 비활성화되며 API를 호출하지 않습니다. 복구 절차와 일괄 제작 결과는 아래 표에 있습니다.</p>'+samples.join('')+content[4])
+}

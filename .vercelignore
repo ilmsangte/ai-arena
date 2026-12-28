@@ -19,3 +19,5 @@ verify.cjs
 demo/
 masters/
 output/
+
+!media/proof/*.mp4

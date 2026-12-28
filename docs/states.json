@@ -1,0 +1,11 @@
+{
+  "429": "<section role=\"alert\" class=\"alert wrap\">요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요. 정적 페이지의 자료가 표시됩니다. <button class=\"tool\">다시 시도</button></section>",
+  "503": "<div role=\"alert\" class=\"wrap alert\">네트워크 연결 또는 서버 응답 오류 · 갱신 실패 · 마지막 정상 측정일 2026-12-27 자료를 표시합니다. 연결을 확인한 후 <button class=\"tool\">다시 시도</button></div>",
+  "slow": "<div class=\"busy\" role=\"status\" id=\"slow\">응답이 지연되고 있습니다. 잠시 기다려 주세요.</div>",
+  "offline": "<div role=\"alert\" class=\"wrap alert\">네트워크 연결 또는 서버 응답 오류 · 갱신 실패 · 마지막 정상 측정일 2026-12-27 자료를 표시합니다. 연결을 확인한 후 <button class=\"tool\">다시 시도</button></div>",
+  "search": "<section class=\"panel\">검색 결과가 없습니다. 다른 키워드로 검색해 보세요. <a class=\"origin\" href=\"/explore\">전체 질문 보기</a></section>",
+  "category": "<section class=\"panel\" role=\"status\">이 분야에는 수집된 질문이 없습니다. <a class=\"origin\" href=\"/explore\">전체 소재 보기</a></section>",
+  "refresh": "<div role=\"alert\" class=\"wrap alert\">GenRank API 요청 실패 · 갱신 실패 · 마지막 정상 측정일 2026-12-27 자료를 표시합니다. 다음 배포 후 <button class=\"tool\">다시 시도</button></div>",
+  "empty": "<p class=\"panel\">이 분야에는 제작 가능한 소재가 없습니다. <a class=\"origin\" href=\"/explore\">다른 분야 탐색</a></p>",
+  "render": "<p id=\"status\" role=\"status\">생성 실패 · MP4 URL 오류 · PC Chrome 또는 Edge에서 다시 시도해 주세요.</p>"
+}
