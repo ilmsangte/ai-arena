@@ -21,3 +21,5 @@ masters/
 output/
 
 !media/proof/*.mp4
+!media/promo-v2.mp4
+!media/sectors.mp4

@@ -24,7 +24,7 @@
       → build.cjs 정적 빌드 → Vercel HTTPS
       → 브라우저 Canvas + Web Audio → WebCodecs → Mediabunny → MP4
 
-공개 사이트는 서버 파일 쓰기, 외부 LLM, 실시간 GenRank 호출 없이 동작합니다. 사용자 설정은 localStorage에 보관하며 아이콘과 생성 영상은 서버로 전송하지 않습니다. app.js는 미리보기와 출력에 같은 프레임 함수를 사용합니다. 기본 1080×1920, 30fps, 600프레임이며 순위별 한 답변씩 공개합니다.
+공개 사이트는 서버 파일 쓰기, 외부 LLM, 실시간 GenRank 호출 없이 동작합니다. 사용자 설정은 localStorage에 보관하며 아이콘과 생성 영상은 서버로 전송하지 않습니다. app.js는 미리보기와 출력에 같은 프레임 함수를 사용합니다. 기본 랭킹 대결은 1080×1920, 30fps, 600프레임이며 순위별 한 답변씩 공개합니다.
 
 ## 데이터 갱신 및 배포
 
@@ -45,3 +45,36 @@
 출처: [GenRank.com](https://www.genrank.com/) · [API 문서](https://www.genrank.com/data/api) · [데이터 이용 조건 제3조](https://www.genrank.com/terms#data-license)
 
 AI Arena의 추천 이유와 합산 점수는 표본을 바탕으로 자체 산출했습니다. 특정 브랜드에 대한 GenRank의 보증을 의미하지 않습니다. 데이터 재사용 시 원 출처와 이용 조건을 확인하세요.
+
+## 어떤 시점의 자료인가
+
+[공개 스냅샷](../snapshot.json)의 week는 2026-12-27, fetched는 2026-12-26T17:50:19.823Z(한국 12월 27일 02:50:19)다. 개별 AI가 응답한 measured_at, 수집기 저장 시간, [저장소 반영 시각](https://github.com/ilmsangte/ai-arena/commit/da9dbb759de70a52f9225b4b7dcae4cdb8a214bc)(한국 14:21:20)은 서로 다르다. 정기 실행 워크플로는 없으며 이 커밋은 자동 갱신의 증거가 아니다.
+
+운영자가 npm run sync를 실행하면 한국 완료 회차를 확인한다. 새 회차면 직전 캐시를 보존하고, 질문별로 모델 6곳과 각 1~3위의 순번·이름·중복을 검사한다. API 잔여량이 허용하는 범위에서 누락 비교 자료를 보충한다. 북미 자료는 [compare.cjs](../compare.cjs)의 월 판정이 같으면 재사용할 수 있다. 운영자가 수집 성공을 확인하고 npm run snapshot을 실행한 뒤 공개 파일과 정적 빌드를 배포해야 화면이 바뀐다. 방문이나 새로고침은 이 절차를 실행하지 않는다.
+
+## 응답에서 MP4까지
+
+| 파일과 진입점 | 입력에서 출력까지 |
+|---|---|
+| [fetch.cjs](../fetch.cjs) sync, api | runs와 분야별 질문을 확인하고 responses의 entities를 모델별 TOP 3로 정리한다. |
+| [compare.cjs](../compare.cjs) sync, api | 같은 질문의 이전 주와 사전에 선정한 북미판을 캐싱한다. |
+| [discover.cjs](../discover.cjs) | 저장한 응답에서 추천 유형별 점수와 설명을 계산한다. |
+| [rank.js](../rank.js) tally | 대상 ID별 점수 합계와 공동 순위를 계산한다. |
+| [stories.cjs](../stories.cjs) analyze | 데이터 조건을 충족하는 영상의 사실·근거와 장면 카드를 만든다. |
+| [ui.js](../ui.js) choices, script, load | 선택 카드와 기획서에 근거를 표시하고 카탈로그 오류 시 이전 자료를 안내한다. |
+| [editor.js](../editor.js) plan, frames | 속도와 인트로·아웃트로에 맞춰 프레임과 장면 시작점을 정한다. |
+| [app.js](../app.js) frame, render, persist | 캔버스 화면을 인코딩하고 채널·디자인 설정을 저장한다. |
+| [bgm.js](../bgm.js) 및 [app.js](../app.js) effects | 선택한 배경음악과 순위 효과음을 같은 재생 시간에 맞춘다. |
+| [batch.js](../batch.js) run | 선택 순서대로 생성하고 실패한 작업과 완료 결과를 분리한다. |
+| [pack.js](../pack.js) | 성공한 영상과 게시 문구, 목록, 출처를 ZIP으로 묶는다. |
+| [custom.js](../custom.js) 및 [input-data.js](../input-data.js) | 직접 입력한 순위 자료를 편집용 데이터로 변환한다. |
+| [workspace.js](../workspace.js) signature, done, order | 저장된 제작 기록과 현재 자료를 비교하고 미제작 소재를 우선한다. |
+| [style.css](../style.css) | 720px 이하에서 세로 편집과 하단 탐색으로 전환한다. |
+| [seo.cjs](../seo.cjs) emit, og | 검색용 페이지와 페이지별 공유 그림을 정적 생성한다. |
+| [verification.cjs](../verification.cjs) article, emit | 저장소 문서와 오류 캡처를 두 검증 주소의 초기 HTML로 만든다. |
+
+## 도구와 리소스
+
+OpenAI Codex를 구현·테스트·문서 작성 보조에 사용했다. GenRank의 AI별 응답과 자체 계산값, 사용자가 입력한 자료는 서로 구분한다. [버전과 라이선스 기록](../package-lock.json) 기준으로 MP4 패키징은 Mediabunny(MPL-2.0, [배포 고지](https://ai-arena-genrank.vercel.app/mediabunny-license.txt)), 정적 문서는 marked(MIT)와 linkedom(ISC), 이미지 생성은 @napi-rs/canvas(MIT)와 Pretendard(OFL-1.1), 브라우저 검사는 playwright-core(Apache-2.0)를 사용한다. 라이선스 이름은 각 패키지에 해당한다.
+
+[50초 시연](https://ai-arena-genrank.vercel.app/media/promo-v2.mp4)은 AI Arena 화면 녹화와 기존 자체 제작곡 Arena, 직접 합성한 효과음을 편집한 파일이다. [음원 제작 및 이용 범위](../MUSIC.md)를 참고한다. GenRank 자료 재사용과 사용자의 외부 이미지·데이터 권리는 별도다.

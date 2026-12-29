@@ -13,3 +13,7 @@
 [선택](live/select.jpg) → [공통 편집](live/editor.jpg) → [진행](live/progress.jpg) → [완료](live/complete.jpg). 영상별 제목과 캡션은 수정·복사할 수 있고 ZIP에 텍스트로 저장된다. 제작 기록은 영상 원본을 보관하지 않는다.
 
 [GenRank 원문](https://www.genrank.com/ko-kr/q/board-games-families-kids-ko) → [회차 선택](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/fetch.cjs#L17) → [analyze](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/stories.cjs#L26) → [choices](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L61) → [render](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/app.js#L227) → [run](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/batch.js#L121) → [ZIP 코드](../pack.js). [실제 제작 검사](../release-check.cjs)에서 결과 영상과 원문 각 5개, 기록 5건 및 ZIP 다운로드를 확인했다.
+
+## 제작 과정을 영상으로 따라가기
+
+[50초 시연 영상](https://ai-arena-genrank.vercel.app/media/promo-v2.mp4)에서 4초에 추천 탐색, 12초에 다섯 유형 선택, 20초에 디자인과 음악 설정, 30초에 일괄 생성과 게시 자료 저장이 시작된다. 38초부터는 별도의 직접 입력 예시다. 2026-12-27 촬영본의 편집 구간은 같은 질문의 공개 편집 주소에서 따로 녹화했고 긴 렌더링은 압축했다. 위 다섯 파일은 광고용 편집본과 별도로 받은 실제 출력이다.

@@ -1,6 +1,6 @@
 # AI Arena 검증 기록 · 8개 분야 24조건
 
-[공개 페이지 검증 코드](evidence-test.cjs)와 [정적 문서 생성기](verification.cjs)를 함께 확인할 수 있다. 코드 줄은 검증 기준 6286bb7을 가리킨다. 화면 캡처는 시각 자료이며 동작·HTTP 검사는 각 절의 테스트와 함께 확인한다.
+[공개 페이지 검증 코드](evidence-test.cjs)와 [정적 문서 생성기](verification.cjs)를 함께 확인할 수 있다. 구현 줄 링크는 해당 기능을 검증한 6286bb7에 고정했다. 최신 문서와 검증 페이지 생성기는 현재 브랜치에서 읽는다. [대표 질문과 5편 비교](docs/VIDEO-RESULTS.md) · [API와 실행 방법](README.md) · [갱신 이력과 코드 지도](docs/OPERATIONS.md). 화면 캡처는 시각 자료이며 동작·HTTP 검사는 각 절의 테스트와 함께 확인한다.
 
 ## 1. 독창성
 
@@ -116,6 +116,6 @@
 
 ## 출처와 운영 확인
 
-[한국 질문](https://www.genrank.com/ko-kr/q/board-games-families-kids-ko) · [제품](https://www.genrank.com/ko-kr/c/products) · [브랜드](https://www.genrank.com/ko-kr/e/kindle-paperwhite-2) · [북미](https://www.genrank.com/en-us/q/apps-organizing-personal-life). 외부 자동화 환경에서 HTTP 403을 받았으므로 원문 열람 성공으로 집계하지 않았다. 152개 대상 중 원문이 확인된 주소 62개 외에는 해당 질문을 연결한다. [링크 검사](release-check.cjs).
+[한국 질문](https://www.genrank.com/ko-kr/q/board-games-families-kids-ko) · [제품](https://www.genrank.com/ko-kr/c/products) · [브랜드](https://www.genrank.com/ko-kr/e/kindle-paperwhite-2) · [북미](https://www.genrank.com/en-us/q/apps-organizing-personal-life). 자동화 환경에서 이전에는 HTTP 403, 이번 링크 검사에서는 HTTP 429를 받았으므로 원문 열람 성공으로 집계하지 않았다. 152개 대상 중 원문이 확인된 주소 62개 외에는 해당 질문을 연결한다. [링크 검사](release-check.cjs).
 
 한국판 완료 회차를 [로컬 수집](fetch.cjs)하고 이전 회차와 북미 응답을 [비교](compare.cjs)한다. [빌드](build.cjs)가 snapshot.json에서 공개 필드를 골라 catalog.json을 쓴다. [브라우저](ui.js)는 arena.catalog.v2로 마지막 정상 판을 유지한다. 실제 회차 변경을 강제로 발생시키지 않았다. 공개 키를 요구하지 않으며 저장소와 빌드의 비밀 문자열 검사는 모든 유출 가능성을 보증하지 않는다.

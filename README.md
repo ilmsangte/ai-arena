@@ -1,73 +1,68 @@
 # AI Arena
 
-오늘 올릴 정보형 쇼츠가 필요한 1인 크리에이터가 GenRank 질문 하나에서 여러 소재를 찾고, 한 번의 설정으로 영상별 MP4와 게시 문구를 ZIP으로 받습니다.
+**오늘 올릴 쇼츠가 여러 편 필요한데, 찾은 소재는 질문 하나뿐이라면?** 가족 보드게임 질문 하나에서 서로 다른 이야기 5개를 찾아, 채널 디자인과 음악을 한 번 설정하고 MP4 5편과 게시용 제목·캡션을 ZIP으로 만들었습니다.
 
-[서비스](https://ai-arena-genrank.vercel.app/) · [실제 역전 MP4](https://ai-arena-genrank.vercel.app/media/proof/reverse.mp4) · [5편 비교](docs/VIDEO-RESULTS.md) · [공개 검증](https://ai-arena-genrank.vercel.app/verification) · [오류 11종](https://ai-arena-genrank.vercel.app/verification/errors) · [24조건 상세](EVALUATION.md)
+[바로 만들기](https://ai-arena-genrank.vercel.app/) · [50초 시연 영상](https://ai-arena-genrank.vercel.app/media/promo-v2.mp4) · [실제 역전 쇼츠 MP4](https://ai-arena-genrank.vercel.app/media/proof/reverse.mp4) · [5편 비교](docs/VIDEO-RESULTS.md) · [공개 검증](https://ai-arena-genrank.vercel.app/verification) · [출처: GenRank.com](https://www.genrank.com/ko-kr/q/board-games-families-kids-ko)
 
-## 실제 사용한 GenRank API
-
-[공식 API v2](https://www.genrank.com/data/api) 기본 주소는 https://www.genrank.com/api/v2 입니다. 아래 경로는 모두 GET 요청이며 인증 헤더는 로컬 수집 프로세스에서만 설정합니다.
-
-| 실제 API 경로 | 수집 목적 | 사용자 화면과 처리 |
+| ① 만들 영상 선택 | ② 한 번만 설정 | ③ 일괄 제작 결과 |
 |---|---|---|
-| `GET /api/v2/runs?language=ko` | 완료된 한국 전국판 회차 확인 | 홈과 영상 기획서의 기준 회차, 중복 수집 방지 |
-| `GET /api/v2/categories/{key}/questions?limit=200&language=ko` | products, software, content의 첫 페이지에서 질문, 분류, rank.score 확인 | 영상 소재 탐색, 분야별 정렬, 소재 점수의 분야 내 상대값 |
-| `GET /api/v2/questions/results?slugs={쉼표로 연결한 slug}&language=ko` | 선별한 질문의 최신 AI 서비스별 대상 ID, 순번, 측정일 수집 | 6곳의 TOP 3 검증, 썸네일·영상 기획서·영상·의견 충돌과 만장일치 분석 |
-| `GET /api/v2/questions/{slug}/results?week={YYYY-MM-DD}&language=ko` | 로컬에 없는 직전 주 질문 결과 보충 | 자체 종합 순위 급변 근거 |
-| `GET /api/v2/questions/{slug}/results?language=en` | 사전에 매칭한 북미 질문 결과 수집 | 국가별 차이 카드와 기획서 비교 근거 |
+| [![5개 소재](docs/live/select.jpg)](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko) | [![모바일 편집](docs/live/editor.jpg)](docs/live/studio1440.jpg) | [![여러 완성본](docs/batch-mobile-results.jpg)](docs/batch-results.jpg) |
 
-[한국판 수집 코드](fetch.cjs) · [이전 회차 및 북미 수집](compare.cjs) · [추천식](discover.cjs) · [점수 합산](rank.js)
+[모바일 홈](docs/live/home.jpg) · [개별 영상과 제목](docs/live/complete.jpg) · [PC 편집](docs/live/studio1440.jpg). 시연 영상은 [촬영 당시 버전](https://github.com/ilmsangte/ai-arena/commit/e3af88d7a82ff0a53d3a0a5ac0f3e08e196f06cd)이며 이후 첫 화면과 출처 안내가 개선됐습니다.
 
-한국판 완료 회차가 같으면 목록과 답변을 다시 받지 않습니다. 새 회차에서는 기존 캐시를 이전 회차 자료로 보존합니다. 다건 응답은 질문 수만큼 한도에 반영되므로 남은 일·월 한도를 확인합니다. 수집 중 오류 또는 한도 초과 시 기존 공개판은 그대로 유지합니다. 429는 Retry-After 이후 수동 재실행합니다. 공개 앱에서는 정적 catalog.json만 읽습니다.
+## 실제 사용하는 GenRank API
 
+기본 주소는 `https://www.genrank.com`입니다. 아래 요청은 로컬 수집기에서 보냅니다. 공개 사이트는 [정적 카탈로그](https://ai-arena-genrank.vercel.app/catalog.json)를 읽으므로 방문자가 키를 입력할 필요가 없습니다.
+
+| 실제 API 호출 경로 | 호출 파일 및 함수 | 사용하는 응답 데이터 | 실제 서비스에서 수행하는 일 |
+|---|---|---|---|
+| `GET /api/v2/runs?language=ko` | [fetch.cjs sync → api](https://github.com/ilmsangte/ai-arena/blob/2c307832cfd035de4de1ddb613cc9f05ef69d3a2/fetch.cjs#L17) | runs의 status, week_start | 완료된 한국 회차 확인. 캐시와 같으면 한국 질문 재수집 생략 |
+| `GET /api/v2/categories/{key}/questions?limit=200&language=ko` | [fetch.cjs sync → api](https://github.com/ilmsangte/ai-arena/blob/2c307832cfd035de4de1ddb613cc9f05ef69d3a2/fetch.cjs#L23) | category.name_ko, questions의 slug, status, rank.score | 3개 분야 첫 페이지에서 선정 목록과 일치하는 활성 질문을 [소재 탐색](https://ai-arena-genrank.vercel.app/explore)에 표시 |
+| `GET /api/v2/questions/results?slugs={쉼표로 연결한 slug}&language=ko` | [fetch.cjs sync → api](https://github.com/ilmsangte/ai-arena/blob/2c307832cfd035de4de1ddb613cc9f05ef69d3a2/fetch.cjs#L31) | results의 question, models, responses의 model_id, measured_at, entities | 6개 모델의 TOP 3 검증 → 자체 집계 → 기획서와 영상 장면 생성 |
+| `GET /api/v2/questions/{slug}/results?week={YYYY-MM-DD}&language=ko` | [compare.cjs sync → api](https://github.com/ilmsangte/ai-arena/blob/2c307832cfd035de4de1ddb613cc9f05ef69d3a2/compare.cjs#L35) | week_start, responses의 모델별 대상 ID와 순번 | [전자책 단말기](https://ai-arena-genrank.vercel.app/questions/e-readers-overall-ko?kind=change)의 전주와 이번 주 1위 비교 |
+| `GET /api/v2/questions/{slug}/results?language=en` | [compare.cjs sync → api](https://github.com/ilmsangte/ai-arena/blob/2c307832cfd035de4de1ddb613cc9f05ef69d3a2/compare.cjs#L35) | question.slug, week_start, 모델과 대상별 순번 | 사전 매칭한 [한국·북미 질문](https://ai-arena-genrank.vercel.app/questions/apps-organizing-personal-life-ko?kind=market)의 공통 추천과 차이 표시 |
 
 ## 로컬 실행
 
-Node.js 24 이상에서 npm ci → npm start → 로컬 주소 `http://127.0.0.1:4174/` 접속. npm run build는 dist를 생성합니다. 기본 실행은 키 없이 가능합니다. [환경 변수 예시](.env.example)는 자동 로드되지 않습니다. 로컬 수집기에만 GENRANK_API_KEY를 지정하고 npm run sync → npm run snapshot → npm run build 후 배포합니다.
+Node.js 24 이상이 필요합니다. 저장소 루트에서 실행하세요.
 
-## 24개 확인 항목
+```sh
+npm ci
+npm start
+```
 
-| 기준 | 확인할 동작과 근거 | 상세 |
-|---|---|---|
-| 1 독창성 · 제작 형식 | 전체 선택 후 한 번에 MP4 5편 생성 | [근거](docs/VIDEO-RESULTS.md) |
-| 2 독창성 · 사용자별 결과 | 프리셋·BGM 선택과 직접 입력 표로 결과 변경 | [근거](docs/VIDEO-RESULTS.md) |
-| 3 독창성 · 공유할 발견 | 할리갈리 최다 득표와 1점 역전을 영상으로 비교 | [근거](docs/VIDEO-RESULTS.md) |
-| 4 데이터의 새 쓰임 · 업무 결합 | 실제 응답으로 영상을 만들고 ZIP으로 게시 자료 저장 | [근거](docs/VIDEO-RESULTS.md) |
-| 5 데이터의 새 쓰임 · 응답 근거 | 기획서에서 6개 모델의 TOP 3 총 18자리 대조 | [근거](docs/DATA-FINDINGS.md) |
-| 6 데이터의 새 쓰임 · 새 사실 | 1위 1표인 스팟 잇!이 4곳에 등장한 근거 확인 | [근거](docs/DATA-FINDINGS.md) |
-| 7 사용자와 문제 · 누가 언제 | 오늘 올릴 소재가 없는 1인 제작자가 추천 열기 | [근거](docs/USER-WORKFLOW.md) |
-| 8 사용자와 문제 · 첫 한 줄 | 질문은 하나, 쇼츠는 여러 편 문구와 샘플 확인 | [근거](docs/USER-WORKFLOW.md) |
-| 9 사용자와 문제 · 재방문 | 저장 후 제작 기록 5건과 미제작 필터 확인 | [근거](docs/USER-WORKFLOW.md) |
-| 10 핵심 기능 · 실제 결과 | 보드게임 질문에서 9점과 8점 합산 확인 | [근거](docs/VIDEO-RESULTS.md) |
-| 11 핵심 기능 · 선택 반영 | 역전·소수 의견 등 선택한 유형별 미리보기 전환 | [근거](docs/VIDEO-RESULTS.md) |
-| 12 핵심 기능 · 후속 행동 | 제목과 캡션 수정 후 완성본 ZIP 저장 | [근거](docs/VIDEO-RESULTS.md) |
-| 13 디자인과 만듦새 · 서비스 고유 구성 | 세로 샘플 옆에서 제작 및 저장 선택 | [근거](docs/MOBILE-VERIFICATION.md) |
-| 14 디자인과 만듦새 · 화면 문구 | 만들 영상 선택에서 완성본 ZIP 저장까지 확인 | [근거](docs/MOBILE-VERIFICATION.md) |
-| 15 디자인과 만듦새 · 반응형 위계 | 기본·세부 설정과 미리보기 5개 폭 검사 | [근거](docs/MOBILE-VERIFICATION.md) |
-| 16 검색 노출 · 초기 HTML | 소스에서 질문 16개와 추천 확인 | [근거](docs/SEO-VERIFICATION.md) |
-| 17 검색 노출 · 고유 메타 | 사이트맵 176개 제목·설명·이미지 대조 | [근거](docs/SEO-VERIFICATION.md) |
-| 18 검색 노출 · 독립 주소 | 질문·브랜드·분야의 canonical 확인 | [근거](docs/SEO-VERIFICATION.md) |
-| 19 GenRank.com 연결 · 원문 링크 | 질문 원문과 개별 브랜드 62개 연결 확인 | [근거](docs/DATA-FINDINGS.md) |
-| 20 GenRank.com 연결 · 측정 주 | 기획서와 완료 화면의 출처·날짜 대조 | [근거](docs/DATA-FINDINGS.md) |
-| 21 GenRank.com 연결 · 캐시와 갱신 | 정적 카탈로그 로드와 동일 회차 반환 코드 대조 | [근거](docs/USER-WORKFLOW.md) |
-| 22 안정성 · 키 분리 | 수집기 인증 헤더와 공개 JSON 필드 검사 | [근거](build.cjs) |
-| 23 안정성 · 화면 복구 | 빈 결과·지연·429 등 11개 상태 재현 | [근거](docs/ERROR-HANDLING.md) |
-| 24 안정성 · 문서와 실행 | README 상단 GET 5종과 실행 명령 대조 | [근거](fetch.cjs) |
+브라우저에서 `http://127.0.0.1:4174/`를 엽니다. 기본 실행과 `npm run build`에는 키가 필요 없습니다. 데이터를 갱신할 때만 로컬 프로세스에 `GENRANK_API_KEY`를 설정합니다. [.env.example](.env.example)은 자동 로드되지 않습니다. [수집·배포 순서](docs/OPERATIONS.md)
 
-## 실제 발견
+## 보드게임 1위 표를 가장 많이 받은 게임이 왜 2위일까?
 
-[보드게임](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko)에서 할리갈리는 1위 2표와 2위 1표로 8점, 스팟 잇!은 1위 1표와 2위 3표로 9점입니다. 2026-12-27 주간 6개 모델의 응답에 3·2·1점을 적용한 자체 집계입니다. [전체 계산표](docs/DATA-FINDINGS.md)
+2026-12-27 측정 주의 [질문 한 개](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko)에서 AI 6곳의 TOP 3를 비교했습니다. 할리갈리는 1위 두 번과 2위 한 번으로 8점, 스팟 잇!은 1위 한 번과 2위 세 번으로 9점입니다. 3·2·1점은 AI Arena 자체 배점입니다.
 
-## 영상 제작
+| 영상 첫 장면에서 던질 질문 | 실제 결과물 |
+|---|---|
+| AI 여섯 곳의 추천을 합치면 누가 이길까? | [랭킹 대결 · 스팟 잇! 9점](https://ai-arena-genrank.vercel.app/media/proof/battle.mp4) |
+| 최다 1위 표를 받고도 졌다고? | [역전 · 차선 표가 만든 1점 차이](https://ai-arena-genrank.vercel.app/media/proof/reverse.mp4) |
+| 첫 선택만 보면 놓치는 게임은? | [숨은 추천 · 스팟 잇!을 4곳이 추천](https://ai-arena-genrank.vercel.app/media/proof/hidden.mp4) |
+| 다른 다섯 곳이 한 번도 고르지 않은 1위는? | [소수 의견 · 세 곳의 독자적 선택](https://ai-arena-genrank.vercel.app/media/proof/solo.mp4) |
+| 같은 질문에 얼마나 다른 답이 나올까? | [의견 충돌 · 추천 18자리에서 13종 등장](https://ai-arena-genrank.vercel.app/media/proof/conflict.mp4) |
 
-추천 → 원하는 유형 선택 → 디자인 프리셋과 자체 BGM 10곡 중 선택 → 순차 제작 → 제목·캡션과 MP4 저장. [직접 입력](https://ai-arena-genrank.vercel.app/?page=custom)도 지원합니다. [다음 방문](docs/USER-WORKFLOW.md)에는 같은 브라우저의 설정과 제작 기록을 사용합니다.
+[18자리 원자료와 계산표](docs/DATA-FINDINGS.md) · [모델별 순위 합산](rank.js) · [영상 유형 선택 규칙](stories.cjs). 모든 질문에서 5편이 나오는 것은 아닙니다.
 
-## 검증
+## 오늘 제작하고 다음 방문에 이어가기
 
-[오류 11종](docs/ERROR-HANDLING.md) · [Chrome 360~1440px](docs/MOBILE-VERIFICATION.md) · [초기 HTML 176개](docs/SEO-VERIFICATION.md). 실기기 시험과 외부 원문 전체 열람은 확인 범위 밖입니다.
+1. [홈](https://ai-arena-genrank.vercel.app/)에서 샘플을 재생하거나 저장하고 추천 카드를 엽니다. [기획서](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko?kind=reverse)에서 계산 근거를 보고 필요한 영상만 체크하거나 전체 선택합니다.
+2. [편집기](docs/live/editor.jpg)에서 채널·프리셋·속도·BGM을 한 번 정합니다. [진행 화면](docs/live/progress.jpg)에서 브라우저가 한 편씩 렌더링합니다. [완료 화면](docs/batch-results.jpg)에서는 제목과 캡션을 수정하고 MP4 또는 전체 ZIP을 저장합니다.
+3. 다음 날 같은 브라우저에서 [내 작업실](https://ai-arena-genrank.vercel.app/workspace)을 열어 저장한 소재와 제작 기록을 확인합니다. 홈에서 제작한 소재를 숨기고 이전 설정으로 새 영상을 만듭니다. [첫 방문·재방문 검사](docs/USER-WORKFLOW.md)
+4. 직접 준비한 순위나 투표 자료는 [자체 제작](https://ai-arena-genrank.vercel.app/?page=custom)에서 입력합니다. 사용자 자료에는 GenRank 출처를 자동으로 붙이지 않습니다.
 
-<img src="docs/live/home.jpg" width="30%" alt="샘플"> <img src="docs/live/select.jpg" width="30%" alt="5편 선택"> <img src="docs/live/complete.jpg" width="30%" alt="결과">
+## 데이터와 제작 환경의 한계
 
-## 기술 자료
+- [공개 표본](https://ai-arena-genrank.vercel.app/reports/sectors)은 한국 3개 분야 16문항입니다. [스냅샷 반영 기록](https://github.com/ilmsangte/ai-arena/commit/da9dbb759de70a52f9225b4b7dcae4cdb8a214bc)은 2026-12-27입니다. **수동 갱신**이며 화면의 ‘이번 주’는 표시된 측정 회차를 뜻합니다.
+- 카탈로그 응답이 1.2초를 넘으면 안내하고 요청은 12초에 중단합니다. 캐시가 있으면 측정일과 이전 자료를 보여 줍니다. 일괄 제작은 한 편이 실패해도 계속되며 실패분만 재시도할 수 있습니다. [11개 상황과 복구](docs/ERROR-HANDLING.md) · [실제 안내 재현](https://ai-arena-genrank.vercel.app/verification/errors)
+- 모바일은 미리보기 아래에 설정을 놓고 PC는 좌우에 놓습니다. [360~1440px Chrome 검사](docs/MOBILE-VERIFICATION.md)는 실기기 테스트가 아닙니다. 생성에는 호환되는 브라우저 인코더가 필요합니다.
+- [질문](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko), [분야](https://ai-arena-genrank.vercel.app/categories/products), [브랜드](https://ai-arena-genrank.vercel.app/brands/8886ec21-c2c2-495c-b0bb-cb2b37e35640)는 JavaScript 없이도 본문과 원문 링크를 확인할 수 있습니다. [176개 URL과 대표 메타데이터](docs/SEO-VERIFICATION.md)
 
-[기술 및 운영](docs/OPERATIONS.md) · [상세 검증](EVALUATION.md) · [분석](stories.cjs) · [편집](editor.js) · [음원 및 이용 범위](MUSIC.md) · [렌더링](app.js) · [일괄 처리](batch.js) · [제작 기록](workspace.js) · [공개 검사](release-check.cjs) · [출처 GenRank.com](https://www.genrank.com/ko-kr/q/board-games-families-kids-ko)
+## 구현과 검증
+
+[파일별 역할·운영](docs/OPERATIONS.md) · [24개 조건별 상세 근거](EVALUATION.md) · [공개 검사 코드](evidence-test.cjs) · [음원 제작 및 이용 범위](MUSIC.md)
+
+OpenAI Codex를 코드 작성과 테스트, 문서 정리에 사용했습니다. 공개 서비스의 분석과 게시 문구는 로컬 계산과 템플릿으로 생성합니다. [사용 도구와 외부 리소스](docs/OPERATIONS.md)

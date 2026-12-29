@@ -7,3 +7,7 @@
 ## 다음 방문
 
 [검사](../workspace-test.cjs)에서 제품 관심 등록 → 전자책 추천 저장 → 기본 설정 제작 → 재방문 시 미제작 우선·제작분 숨김 → [작업실](https://ai-arena-genrank.vercel.app/workspace) 저장·최근 기록 확인. [실제 5편 기록](live/workspace.jpg). 이전 회차 캐시를 테스트 응답에 대입해 결과 변경 표시를 확인했다. 실제 새 회차가 도착했다는 의미는 아니다. [390px 테스트](../viewport-test.cjs)는 채널 이름을 바꾸고 새로고침해 유지 여부를 확인한다. [order](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/workspace.js#L28) · [init](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/workspace.js#L66) · [persist](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/app.js#L180). 브라우저 저장소 삭제나 기기 변경 시 이전 기록을 자동 복원하지 않는다.
+
+## 다음 방문에 남는 것
+
+[채널과 디자인](../app.js)은 편집기에서 재사용한다. [작업실](../workspace.js)의 저장 표시와 제작 기록은 별개다. 저장만 한 영상은 아직 만들지 않은 소재이며, 같은 질문에서 한 유형을 완성해도 다른 유형은 남는다. [홈](https://ai-arena-genrank.vercel.app/)의 제작한 소재 숨기기를 켜면 중복 작업을 줄일 수 있다. 운영자가 새 회차를 배포한 뒤에는 이전 기록과 비교해 변경된 소재를 확인할 수 있다. 생성 파일은 탭을 닫기 전에 [MP4 또는 ZIP](batch-results.jpg)으로 저장한다. 제작 기록은 게시 완료나 영상 백업을 의미하지 않는다.

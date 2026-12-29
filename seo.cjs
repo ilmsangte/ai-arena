@@ -51,3 +51,5 @@ module.exports=function generate(data,tally){
  if(process.argv.includes('--publish-html'))fs.copyFileSync('dist/index.html','index.html')
  console.log(urls.length,'static pages')
 }
+
+module.exports.og=og

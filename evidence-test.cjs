@@ -23,6 +23,8 @@ async function get(path){
  }
  }
  assert.equal([...paths].filter(x=>x.endsWith('.mp4')).length,5)
+ paths.add('/media/promo-v2.mp4')
+ paths.add('/media/sectors.mp4')
  for(const path of paths){
  const bytes=Buffer.from(await(await get(path)).arrayBuffer())
  assert(bytes.equals(fs.readFileSync('dist'+path)),path)
@@ -35,6 +37,7 @@ async function get(path){
  assert.equal(d.querySelector('meta[name=description]').content,description)
  assert.equal(d.querySelector('meta[property="og:image"]').content,img)
  assert.equal(d.querySelector('link[rel=canonical]').href,url)
+ assert((await get(new URL(img).pathname)).headers.get('content-type').includes('image/jpeg'))
  }
  console.log('metadata samples OK')
 })()
