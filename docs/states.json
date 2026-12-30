@@ -1,6 +1,7 @@
 {
   "429": "<section role=\"alert\" class=\"alert wrap\">요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요. 정적 페이지의 자료가 표시됩니다. <button class=\"tool\">다시 시도</button></section>",
   "503": "<div role=\"alert\" class=\"wrap alert\">네트워크 연결 또는 서버 응답 오류 · 갱신 실패 · 마지막 정상 측정일 2026-12-27 자료를 표시합니다. 연결을 확인한 후 <button class=\"tool\">다시 시도</button></div>",
+  "wiki": "<div class=\"wrap alert\" role=\"alert\">위키 조회수 자료가 없습니다. GenRank 소재로 계속 제작할 수 있습니다. <button class=\"tool\">다시 시도</button></div>",
   "slow": "<div class=\"busy\" role=\"status\" id=\"slow\">응답이 지연되고 있습니다. 잠시 기다려 주세요.</div>",
   "offline": "<div role=\"alert\" class=\"wrap alert\">네트워크 연결 또는 서버 응답 오류 · 갱신 실패 · 마지막 정상 측정일 2026-12-27 자료를 표시합니다. 연결을 확인한 후 <button class=\"tool\">다시 시도</button></div>",
   "search": "<section class=\"panel\">검색 결과가 없습니다. 다른 키워드로 검색해 보세요. <a class=\"origin\" href=\"/explore\">전체 질문 보기</a></section>",

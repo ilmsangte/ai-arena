@@ -7,7 +7,20 @@ const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:
 const snap=id=>p.screenshot({path:'docs/state-'+id+'.jpg',quality:88})
 p.setDefaultTimeout(12000)
 const samples={}
+const noWiki=JSON.parse(JSON.stringify(require('./dist/catalog.json')))
+for(const q of noWiki.items)q.stories=q.stories.filter(s=>s.kind!=='wiki')
 const capture=async(id,s)=>{samples[id]=await p.locator(s).first().evaluate(el=>el.outerHTML)}
+const isolated=await b.newPage({viewport:{width:390,height:844}})
+await isolated.route('**/catalog.json',r=>r.fulfill({json:noWiki}),{times:1})
+await isolated.goto(url)
+await isolated.waitForSelector('body[data-ready]')
+assert((await isolated.innerText('.alert')).includes('위키 조회수'))
+assert(await isolated.locator('.pick .primary').count())
+samples.wiki=await isolated.locator('.alert').evaluate(el=>el.outerHTML)
+await isolated.screenshot({path:'docs/state-wiki.jpg'})
+await isolated.click('.alert button')
+await isolated.waitForSelector('[data-tab=wiki]')
+await isolated.close()
 for(const status of [429,503]){
  await p.route('**/catalog.json',r=>r.fulfill({status,json:{}}),{times:1})
  await p.goto(url,{waitUntil:'domcontentloaded'})

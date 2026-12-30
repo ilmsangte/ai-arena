@@ -2,6 +2,8 @@
 
 [공개 재현 화면](https://ai-arena-genrank.vercel.app/verification/errors). Chrome에서 공개 서비스 응답을 테스트 탭 안에서만 대체했다. 실제 공급사 장애가 아니다. 503과 네트워크 단절은 같은 안내를 사용한다. 마지막 두 행의 제목과 상태는 별도 요소다.
 
+**위키 조회수 누락** · [실제 테스트 화면](state-wiki.jpg). 브라우저에서 catalog.json의 위키 편만 제외하면 일반 추천으로 전환되고 다시 시도할 수 있다. [errors-test.cjs](../errors-test.cjs)에서 재시도 후 위키 탭 복귀까지 확인했다. 수집기 오류는 별개다. wiki-fetch.cjs는 문서나 일별 값 검증에 실패하면 새 스냅샷을 쓰지 않는다. 배포된 화면은 기존 정적 자료를 사용한다.
+
 | 재현 조건 | 실제 표시 | 복구와 계속할 수 있는 작업 | 컴포넌트·함수 | 테스트 시나리오 / 캡처 |
 |---|---|---|---|---|
 | 검색 일치 0건 | 검색 결과가 없습니다. 다른 키워드로 검색해 보세요. 전체 질문 보기 | 전체 질문 보기로 검색 해제. 다른 검색 가능 | panel [draw](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L138) | [search](../errors-test.cjs) · [통과](state-search.jpg) |

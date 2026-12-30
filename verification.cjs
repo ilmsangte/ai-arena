@@ -56,7 +56,7 @@ module.exports=()=>{
  '<figure><img alt="모바일 편집" loading="lazy" src="/verification/images/studio390.jpg"></figure> <figure><img alt="게시 준비" loading="lazy" src="/verification/images/complete.jpg"></figure>'+article('EVALUATION.md'))
  const samples=Object.entries(require('./docs/states.json')).map(([id,html])=>{
  if(/<script| on\w+=|javascript:|<iframe/i.test(html))throw Error(id)
- return '<h3>'+({429:'HTTP 429',503:'HTTP 503',slow:'응답 지연',offline:'오프라인',category:'빈 카테고리',empty:'제작 불가',search:'검색 결과 없음',refresh:'갱신 실패',render:'영상 생성 실패'})[id]?.toString()+'</h3>'+html.replace('<button ','<button disabled ')
+ return '<h3>'+({wiki:'위키 조회수 누락',429:'HTTP 429',503:'HTTP 503',slow:'응답 지연',offline:'오프라인',category:'빈 카테고리',empty:'제작 불가',search:'검색 결과 없음',refresh:'갱신 실패',render:'영상 생성 실패'})[id]?.toString()+'</h3>'+html.replace('<button ','<button disabled ')
  })
- emit('/errors','오류 안내와 복구 검증','<p>테스트로 재현한 상태입니다. 실제 장애가 아닙니다. 서비스가 출력한 HTML을 보존했습니다. 여기서는 다시 시도 버튼이 비활성화되며 API를 호출하지 않습니다. 복구 절차와 일괄 제작 결과는 아래 표에 있습니다.</p>'+samples.join('')+content[4])
+ emit('/errors','오류 안내와 복구 검증','<p>테스트로 재현한 상태입니다. 실제 장애가 아닙니다. 서비스가 출력한 HTML을 보존했습니다. 여기서는 다시 시도 버튼이 비활성화되며 API를 호출하지 않습니다. 복구 절차와 일괄 제작 결과는 아래 표에 있습니다.</p>'+samples.join('')+content[docs.indexOf('ERROR-HANDLING')])
 }

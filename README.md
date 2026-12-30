@@ -1,10 +1,25 @@
 # AI Arena
 
+매일 정보형 쇼츠를 올리는 1인 크리에이터가 오늘 게시할 소재를 찾지 못했을 때, 실제 AI 답변에서 소재를 고르고 여러 편의 MP4와 게시 문구를 한 번에 만듭니다.
+
 **영어판 위키피디아에서 30일간 가장 많이 읽힌 영화 문서가 AI 추천에서는 5위라면?** 비교한 스릴러 5편 중 프레스티지는 172,956회로 1위, AI 추천 2점으로 5위였습니다. 7일로 좁히면 셔터 아일랜드가 43,637회로 1위입니다. 같은 질문에서 기존 랭킹 편과 조회수 비교 편을 골라 한 번에 제작할 수 있습니다.
 
 [위키 조회수 vs AI 영상](https://ai-arena-genrank.vercel.app/media/proof/wiki.mp4) · [분석과 계산표](https://ai-arena-genrank.vercel.app/questions/film-hollywood-best-general-2?kind=wiki#script) · [후보 검증·API·계산식](docs/WIKI.md) · [제작 화면](docs/wiki-home.jpg)
 
 2026-12-29 UTC 종료 기준 영어판 문서 조회수(Wikimedia Analytics, CC0)와 한국어 GenRank 2026-12-27 회차를 비교합니다. 문서 조회수는 검색량이나 선호도를 나타내지 않습니다.
+
+[GenRank 영화 질문 원문](https://www.genrank.com/ko-kr/q/film-hollywood-best-general-2) · [두 편 선택](https://ai-arena-genrank.vercel.app/questions/film-hollywood-best-general-2?kind=wiki#chooseVideos) → 랭킹 대결과 위키 비교 선택 → 기본값으로 미리보기 → 생성 → 개별 MP4 또는 제목·캡션 포함 ZIP 저장
+
+**오류가 발생하면** [실제 화면과 복구 방법](docs/ERROR-HANDLING.md) · [테스트 상황별 재현 화면](https://ai-arena-genrank.vercel.app/verification/errors)
+
+| 조건 | 화면 안내 및 다음 행동 | 코드와 캡처 |
+|---|---|---|
+| 검색 결과 없음 | 다른 키워드 입력 또는 전체 질문 보기 | ui.js draw · [화면](docs/state-search.jpg) |
+| 지연·429·503·연결 실패 | 로딩 안내 후 한도 또는 연결 오류가 표시되면 다시 시도 | ui.js load · [화면](docs/state-503.jpg) |
+| 위키 조회수 자료 누락 | GenRank 소재로 계속 제작하거나 다시 시도 | ui.js load · [화면](docs/state-wiki.jpg) · [검사](errors-test.cjs) |
+| 렌더링 실패 | 다시 시도 또는 일괄 제작 중 실패한 편만 재제작 | app.js · batch.js batch · [화면](docs/state-render.jpg) |
+
+Chrome 테스트에서 위키 누락 시 일반 추천 전환과 재시도, 개별 실패 후 3편 저장과 실패 편 재제작, 취소 후 1편 보존을 확인했습니다. [오류별 결과](docs/ERROR-HANDLING.md)
 
 **오늘 올릴 쇼츠가 여러 편 필요한데, 찾은 소재는 질문 하나뿐이라면?** 가족 보드게임 질문 하나에서 서로 다른 이야기 5개를 찾아, 채널 디자인과 음악을 한 번 설정하고 MP4 5편과 게시용 제목·캡션을 ZIP으로 만들었습니다.
 
