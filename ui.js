@@ -26,6 +26,7 @@ function sources(q,type=q.story?.kind){
  if(q.survey)return '<details class="citations"><summary>GenRank.com · '+q.sample.length+'개 질문 원문</summary>'+q.sample.map(x=>original('ko-kr/q/'+encodeURIComponent(x.slug),x.question)).join('')+'</details>'
  const s=q.stories?.find(v=>v.kind===type),b=s?.comparison
  let html=questionSource(q)
+ if(s?.wiki)html+=' · <a class="origin" target="_blank" rel="noopener noreferrer" href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/getting-started.html">Wikimedia Analytics · 영어판 '+esc(s.wiki.end)+' UTC 기준</a>'
  if(b&&type==='market')html+=' · '+original('en-us/q/'+encodeURIComponent(b.slug),'북미 질문 원문')
  if(b)html+='<small class="sourceDates">'+esc(s.dates)+(type==='change'?' · 같은 질문의 두 회차입니다. 원문은 최신 회차로 바뀔 수 있습니다.':' · 측정 시점과 모델 구성이 다릅니다.')+'</small>'
  return html
@@ -78,9 +79,10 @@ function script(q){
  return row([v.name,votes+' ('+rank+'위)',hits.length+'회',v.score+'점 · '+v.place+'위'])
  }).join('')+'</tbody></table>'
  }
+ const refs=s.wiki?'<h3>영어판 문서와 일별 조회수 원본</h3>'+s.wiki.links.map(i=>'<p><a class="origin" href="'+esc(i.href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a> · <a class="origin" target="_blank" rel="noopener noreferrer" href="'+esc(i.api)+'">30일 원본 ↗</a></p>').join(''):''
  const compare=b?'<h3>'+esc(b.question)+'</h3>'+numeric(b)+b.rows.map(r=>'<p>'+esc(r.name)+' · '+esc(r.answers.map(a=>a.name).join(' → '))+'</p>').join(''):''
  const sample=q.survey?q.sample.map(x=>'<p><a href="/questions/'+x.slug+'">'+esc(x.question)+'</a> · '+labels[x.category]+' · 공통 '+x.overlap+'/45 · 고유 '+x.div+'개 · 단독 '+esc(x.lone.join(', ')||'없음')+' · '+questionSource(x)+'</p>').join(''):numeric(q)
- return '<section class="panel evidence" id="script"><h3>'+s.label+' · '+esc(q.week)+' · '+(q.survey?q.sample.length+'문항':b?'AI 6곳씩 두 표본':'AI 6곳 · 18자리')+'</h3><strong>'+esc(s.fact)+'</strong><p>'+esc(s.why)+'</p><p>'+esc(s.method)+'</p>'+s.scenes.map(v=>'<p><b><span data-time>'+v.at+'초</span>　'+esc(v.title)+'</b> · '+esc(v.note)+(q.survey?'<br>'+v.rows.map(r=>r.map(esc).join(' ')).join(' · '):'')+'</p>').join('')+(q.survey?'출처: GenRank.com · 아래 문항별 원문':'출처: '+sources(q,s.kind))+'<details><summary>계산표와 분석 데이터 보기</summary>'+compare+(s.matrix?'<table>'+s.matrix.map(row).join('')+'</table>':'')+sample+'</details></section>'
+ return '<section class="panel evidence" id="script"><h3>'+s.label+' · '+esc(q.week)+' · '+(q.survey?q.sample.length+'문항':b?'AI 6곳씩 두 표본':'AI 6곳 · 18자리')+'</h3><strong>'+esc(s.fact)+'</strong><p>'+esc(s.why)+'</p><p>'+esc(s.method)+'</p>'+s.scenes.map(v=>'<p><b><span data-time>'+v.at+'초</span>　'+esc(v.title)+'</b> · '+esc(v.note)+(q.survey?'<br>'+v.rows.map(r=>r.map(esc).join(' ')).join(' · '):'')+'</p>').join('')+(q.survey?'출처: GenRank.com · 아래 문항별 원문':'출처: '+sources(q,s.kind))+'<details><summary>계산표와 분석 데이터 보기</summary>'+refs+compare+(s.matrix?'<table>'+s.matrix.map(row).join('')+'</table>':'')+sample+'</details></section>'
 }
 function report(q){
  main.innerHTML='<div class="wrap inner"><a href="/">‹ 전체 소재</a><section class="plan panel">'+cover(q)+'<div><b>'+q.story.label+' · 기본 20초</b><h1>'+esc(q.story.title)+'</h1><p>'+esc(q.story.fact)+'</p>'+credit(q)+'<a class="primary" href="'+makeUrl(q)+'">미리보기 · 영상 만들기</a></div></section><div id="detailTools">'+(desk?.tools(q)||'')+'</div>'+script(q)+choices(q)+'</div>'
@@ -261,7 +263,8 @@ load().then(()=>document.body.dataset.ready='true').catch(e=>{
 function discovery(data){
  const host=$('#discover')
  if(!host)return
- const types={featured:'추천',reverse:'종합 역전',hidden:'숨은 공통 추천',solo:'소수 의견',survey:'여러 질문 분석',conflict:'AI 의견 충돌',change:'순위 급변',unity:'AI 만장일치',market:'국가별 차이'}
+ const wiki=data.items.some(q=>q.stories?.some(s=>s.wiki))
+ const types={...(wiki?{wiki:'위키 조회수 vs AI'}:{}),featured:'추천',reverse:'종합 역전',hidden:'숨은 공통 추천',solo:'소수 의견',survey:'여러 질문 분석',conflict:'AI 의견 충돌',change:'순위 급변',unity:'AI 만장일치',market:'국가별 차이'}
  function show(type){
  host.dataset.type=type
  const pool=type==='survey'?(data.reports||[]):data.items
@@ -275,13 +278,13 @@ function discovery(data){
  for(const x of ordered){
  if(type==='featured'&&list.some(y=>y.slug===x.slug||y.story.kind===x.story.kind))continue
  list.push(x)
- if(list.length===3)break
+ if(type!=='wiki'&&list.length===3)break
  }
  host.innerHTML=`<div class="line"><h2>지금 만들 쇼츠</h2><a class="origin" href="/explore">전체 소재 →</a></div>
  <div class="tabs">${Object.entries(types).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===type}">${v}</button>`).join('')}</div>
- <div class="picks">${list.map((x,i)=>`<div class="panel pick"><a class="pickMain" href="${planUrl(x)}">${cover(x)}<div class="pickText"><b>${x.story.label} · ${labels[x.category]||"전체 표본"}</b><h3>${esc(x.survey?x.story.title:x.question)}</h3><p>${esc(x.reason)}</p><small>${esc(x.dates)}</small></div></a><a class="primary" href="${makeUrl(x)}">바로 영상 만들기　→</a>${desk?.tools(x)||""}<div class="pickSource">데이터 출처: ${sources(x,x.story.kind)}</div></div>`).join('')||'<p>'+(raw.length?'제작한 소재가 숨겨져 있습니다. 숨기기를 해제하세요.':'추천 가능한 데이터가 아직 없습니다.')+' <a href="/explore" class="origin">전체 질문 보기</a></p>'}</div>
+ ${type==="wiki"?'<p>영어판 위키피디아의 7일·30일 문서 조회수와 한국어 AI 추천 순위를 비교합니다.</p>':""}<div class="picks">${list.map((x,i)=>`<div class="panel pick"><a class="pickMain" href="${planUrl(x)}">${cover(x)}<div class="pickText"><b>${x.story.label} · ${labels[x.category]||"전체 표본"}</b><h3>${esc(x.survey?x.story.title:x.question)}</h3><p>${esc(x.reason)}</p><small>${esc(x.dates)}</small></div></a><a class="primary" href="${makeUrl(x)}">바로 영상 만들기　→</a>${desk?.tools(x)||""}<div class="pickSource">데이터 출처: ${sources(x,x.story.kind)}</div></div>`).join('')||'<p>'+(raw.length?'제작한 소재가 숨겨져 있습니다. 숨기기를 해제하세요.':'추천 가능한 데이터가 아직 없습니다.')+' <a href="/explore" class="origin">전체 질문 보기</a></p>'}</div>
  ${desk?.filters()||""}<div class="sync">한국 · ${data.week} 측정 주 · 수집 ${data.fetched?new Date(data.fetched).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'미확인'}　<a class="origin" href="/workspace?view=changes">신규·변경 보기 ↗</a></div>`
  host.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{show(b.dataset.tab);host.querySelector('[aria-pressed=true][data-tab]').focus({preventScroll:true})})
  }
- show(host.dataset.type||'featured')
+ show(host.dataset.type||(wiki?'wiki':'featured'))
 }

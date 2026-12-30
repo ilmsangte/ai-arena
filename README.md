@@ -1,5 +1,11 @@
 # AI Arena
 
+**영어판 위키피디아에서 30일간 가장 많이 읽힌 영화 문서가 AI 추천에서는 5위라면?** 비교한 스릴러 5편 중 프레스티지는 172,956회로 1위, AI 추천 2점으로 5위였습니다. 7일로 좁히면 셔터 아일랜드가 43,637회로 1위입니다. 같은 질문에서 기존 랭킹 편과 조회수 비교 편을 골라 한 번에 제작할 수 있습니다.
+
+[위키 조회수 vs AI 영상](https://ai-arena-genrank.vercel.app/media/proof/wiki.mp4) · [분석과 계산표](https://ai-arena-genrank.vercel.app/questions/film-hollywood-best-general-2?kind=wiki#script) · [후보 검증·API·계산식](docs/WIKI.md) · [제작 화면](docs/wiki-home.jpg)
+
+2026-12-29 UTC 종료 기준 영어판 문서 조회수(Wikimedia Analytics, CC0)와 한국어 GenRank 2026-12-27 회차를 비교합니다. 문서 조회수는 검색량이나 선호도를 나타내지 않습니다.
+
 **오늘 올릴 쇼츠가 여러 편 필요한데, 찾은 소재는 질문 하나뿐이라면?** 가족 보드게임 질문 하나에서 서로 다른 이야기 5개를 찾아, 채널 디자인과 음악을 한 번 설정하고 MP4 5편과 게시용 제목·캡션을 ZIP으로 만들었습니다.
 
 [바로 만들기](https://ai-arena-genrank.vercel.app/) · [50초 시연 영상](https://ai-arena-genrank.vercel.app/media/promo-v2.mp4) · [실제 역전 쇼츠 MP4](https://ai-arena-genrank.vercel.app/media/proof/reverse.mp4) · [5편 비교](docs/VIDEO-RESULTS.md) · [공개 검증](https://ai-arena-genrank.vercel.app/verification) · [출처: GenRank.com](https://www.genrank.com/ko-kr/q/board-games-families-kids-ko)

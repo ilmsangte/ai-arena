@@ -9,6 +9,10 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4174/'
  const go=async(path,sel='body[data-ready]')=>{await p.goto(base+path);await p.waitForSelector(sel);assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),path)}
  await go('')
  assert.equal(await p.locator('.brand').evaluate(el=>getComputedStyle(el).color),'rgb(198, 75, 40)')
+ if(await p.locator('[data-tab=wiki]').count()){
+ assert(await p.locator('.pick').count()>0)
+ await p.click('[data-tab=featured]')
+ }
  assert.equal(await p.locator('.pick').count(),3)
  await p.fill('[type=search]','노스페이스')
  assert.equal(await p.locator('.listing').count(),1)

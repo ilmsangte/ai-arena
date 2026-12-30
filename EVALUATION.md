@@ -2,7 +2,7 @@
 
 [공개 페이지 검증 코드](evidence-test.cjs)와 [정적 문서 생성기](verification.cjs)를 함께 확인할 수 있다. 기존 제작 엔진의 줄 링크는 검증 당시 버전을 가리킨다. 변경된 화면 코드는 파일명과 함수로 찾을 수 있다. 최신 문서와 검증 페이지 생성기는 현재 브랜치에서 읽는다. [대표 질문과 5편 비교](docs/VIDEO-RESULTS.md) · [API와 실행 방법](README.md) · [갱신 이력과 코드 지도](docs/OPERATIONS.md). 화면 캡처는 시각 자료이며 동작·HTTP 검사는 각 절의 테스트와 함께 확인한다.
 
-[Signal Orange 개편 전후](docs/MOBILE-VERIFICATION.md) · [검색과 바로 제작 검사](signal-test.cjs). 공개 추천은 GenRank 스냅샷 기반이다. 웹사이트의 브랜드 변경은 사용자 영상 프리셋을 바꾸지 않는다.
+[Signal Orange 개편 전후](docs/MOBILE-VERIFICATION.md) · [검색과 바로 제작 검사](signal-test.cjs). [신규 위키피디아 비교 증빙](docs/WIKI.md) · [실제 MP4](https://ai-arena-genrank.vercel.app/media/proof/wiki.mp4). GenRank의 한국어 AI 추천과 Wikimedia의 영어판 문서 조회수를 같은 후보 집합에서 비교한다. 웹사이트의 브랜드 변경은 사용자 영상 프리셋을 바꾸지 않는다.
 
 ## 1. 독창성
 

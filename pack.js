@@ -56,6 +56,7 @@ export async function contentPack(jobs){
  if(q.custom){sources.push(id+' · '+q.credit+' · '+q.dateLine+' · '+q.story.method);continue}
  const refs=q.survey?q.sample:[q]
  sources.push('\n'+id+' · '+q.story.label+' · '+(q.story.dates||q.week),...refs.map(x=>x.question+' · '+q.week+' · https://www.genrank.com/ko-kr/q/'+x.slug))
+ if(q.story.wiki)sources.push(q.story.wiki.credit,...q.story.wiki.links.map(x=>x.name+' · '+x.href+' · '+x.api))
  if(q.story.kind==='market')sources.push('북미 · https://www.genrank.com/en-us/q/'+q.story.comparison.slug)
  }
  files.push([root+'content-list.txt',list.join('\n')],[root+'sources.txt',sources.join('\n')])

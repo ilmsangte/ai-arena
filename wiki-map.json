@@ -1,0 +1,158 @@
+[
+  {
+    "slug": "online-learning-platforms-ko",
+    "name": "Coursera",
+    "title": "Coursera",
+    "qid": "Q499962"
+  },
+  {
+    "slug": "online-learning-platforms-ko",
+    "name": "Udemy",
+    "title": "Udemy",
+    "qid": "Q7877165"
+  },
+  {
+    "slug": "online-learning-platforms-ko",
+    "name": "edX",
+    "title": "EdX",
+    "qid": "Q2106448"
+  },
+  {
+    "slug": "cloud-storage-file-sharing-services-ko",
+    "name": "Google Drive",
+    "title": "Google Drive",
+    "qid": "Q9340"
+  },
+  {
+    "slug": "cloud-storage-file-sharing-services-ko",
+    "name": "OneDrive",
+    "title": "OneDrive",
+    "qid": "Q864889"
+  },
+  {
+    "slug": "cloud-storage-file-sharing-services-ko",
+    "name": "드롭박스",
+    "title": "Dropbox",
+    "qid": "Q142539"
+  },
+  {
+    "slug": "tools-software-development-ko",
+    "name": "VS Code",
+    "title": "Visual Studio Code",
+    "qid": "Q19841877"
+  },
+  {
+    "slug": "tools-software-development-ko",
+    "name": "GitHub Copilot",
+    "title": "GitHub Copilot",
+    "qid": "Q107435063"
+  },
+  {
+    "slug": "tools-software-development-ko",
+    "name": "GNU Emacs",
+    "title": "GNU Emacs",
+    "qid": "Q1252773"
+  },
+  {
+    "slug": "tools-software-development-ko",
+    "name": "Git",
+    "title": "Git",
+    "qid": "Q186055"
+  },
+  {
+    "slug": "tools-software-development-ko",
+    "name": "Vim",
+    "title": "Vim (text editor)",
+    "qid": "Q131382"
+  },
+  {
+    "slug": "tools-software-development-ko",
+    "name": "Neovim",
+    "title": "Neovim",
+    "qid": "Q28975246"
+  },
+  {
+    "slug": "mystery-novels-ever-written-ko",
+    "name": "그리고 아무도 없었다",
+    "title": "And Then There Were None",
+    "qid": "Q214132"
+  },
+  {
+    "slug": "mystery-novels-ever-written-ko",
+    "name": "애크로이드 살해 사건",
+    "title": "The Murder of Roger Ackroyd",
+    "qid": "Q224078"
+  },
+  {
+    "slug": "mystery-novels-ever-written-ko",
+    "name": "바스커빌 가문의 개",
+    "title": "The Hound of the Baskervilles",
+    "qid": "Q45192"
+  },
+  {
+    "slug": "mystery-novels-ever-written-ko",
+    "name": "타임의 딸",
+    "title": "The Daughter of Time",
+    "qid": "Q3231843"
+  },
+  {
+    "slug": "mystery-novels-ever-written-ko",
+    "name": "빅 슬립",
+    "title": "The Big Sleep",
+    "qid": "Q1649862"
+  },
+  {
+    "slug": "film-hollywood-best-general-2",
+    "name": "셔터 아일랜드 (영화)",
+    "title": "Shutter Island (film)",
+    "qid": "Q210364"
+  },
+  {
+    "slug": "film-hollywood-best-general-2",
+    "name": "식스 센스",
+    "title": "The Sixth Sense",
+    "qid": "Q183063"
+  },
+  {
+    "slug": "film-hollywood-best-general-2",
+    "name": "유주얼 서스펙트",
+    "title": "The Usual Suspects",
+    "qid": "Q132351"
+  },
+  {
+    "slug": "film-hollywood-best-general-2",
+    "name": "나를 찾아줘 (영화)",
+    "title": "Gone Girl (film)",
+    "qid": "Q14920425"
+  },
+  {
+    "slug": "film-hollywood-best-general-2",
+    "name": "프레스티지 (영화)",
+    "title": "The Prestige",
+    "qid": "Q46551"
+  },
+  {
+    "slug": "apps-organizing-personal-life-ko",
+    "name": "구글 캘린더",
+    "title": "Google Calendar",
+    "qid": "Q223563"
+  },
+  {
+    "slug": "apps-organizing-personal-life-ko",
+    "name": "Todoist",
+    "title": "Todoist",
+    "qid": "Q7812817"
+  },
+  {
+    "slug": "apps-organizing-personal-life-ko",
+    "name": "Notion",
+    "title": "Notion (productivity software)",
+    "qid": "Q60747998"
+  },
+  {
+    "slug": "apps-organizing-personal-life-ko",
+    "name": "Google Tasks",
+    "title": "Google Tasks",
+    "qid": "Q113288788"
+  }
+]

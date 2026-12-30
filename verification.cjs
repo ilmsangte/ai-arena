@@ -50,9 +50,9 @@ function emit(path,title,body){
 module.exports=()=>{
  for(const file of ['promo-v2.mp4','sectors.mp4'])fs.copyFileSync('media/'+file,'dist/media/'+file)
  fs.cpSync('media/proof','dist/media/proof',{recursive:true})
- const docs=['VIDEO-RESULTS','DATA-FINDINGS','USER-WORKFLOW','MOBILE-VERIFICATION','ERROR-HANDLING','SEO-VERIFICATION']
+ const docs=['WIKI','VIDEO-RESULTS','DATA-FINDINGS','USER-WORKFLOW','MOBILE-VERIFICATION','ERROR-HANDLING','SEO-VERIFICATION']
  const content=docs.map(id=>'<section id="'+id+'">'+article('docs/'+id+'.md')+'</section>')
- emit('','쇼츠 제작 과정과 검증 자료',article('README.md')+docs.map(id=>'<a href="#'+id+'">'+({'VIDEO-RESULTS':'MP4 5편','DATA-FINDINGS':'계산표','USER-WORKFLOW':'재방문','MOBILE-VERIFICATION':'모바일','ERROR-HANDLING':'오류','SEO-VERIFICATION':'초기 HTML'})[id]+'</a>').join(' · ')+content.join('')+
+ emit('','쇼츠 제작 과정과 검증 자료',article('README.md')+docs.map(id=>'<a href="#'+id+'">'+({'WIKI':'위키 조회수 vs AI','VIDEO-RESULTS':'MP4 5편','DATA-FINDINGS':'계산표','USER-WORKFLOW':'재방문','MOBILE-VERIFICATION':'모바일','ERROR-HANDLING':'오류','SEO-VERIFICATION':'초기 HTML'})[id]+'</a>').join(' · ')+content.join('')+
  '<figure><img alt="모바일 편집" loading="lazy" src="/verification/images/studio390.jpg"></figure> <figure><img alt="게시 준비" loading="lazy" src="/verification/images/complete.jpg"></figure>'+article('EVALUATION.md'))
  const samples=Object.entries(require('./docs/states.json')).map(([id,html])=>{
  if(/<script| on\w+=|javascript:|<iframe/i.test(html))throw Error(id)

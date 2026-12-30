@@ -50,7 +50,7 @@ export function copyFor(q){
  const source=q.survey?'문항별 원문 https://ai-arena-genrank.vercel.app/reports/'+k+'#script':'https://www.genrank.com/ko-kr/q/'+q.slug
  const url=q.survey?'/reports/'+k:'/questions/'+q.slug+'?kind='+k
  const tags=['AI추천','GenRank','AIArena',s.label.replaceAll(' ',''),({products:'제품추천',software:'소프트웨어',content:'콘텐츠추천'})[q.category]||'데이터분석']
- return {hook:hooks[k]||s.title,title,caption:[q.question,s.fact,k==='battle'||k==='reverse'?'AI Arena 배점 · 1위 3점, 2위 2점, 3위 1점':s.why,k==='market'?'시장별 모델 구성과 측정일이 다릅니다.':q.survey?'분석 표본 안에서의 결과입니다.':'',s.dates||'측정 회차 '+q.week,'출처: GenRank.com · AI Arena 자체 집계',source,s.comparison&&k==='market'?'https://www.genrank.com/en-us/q/'+s.comparison.slug:'','분석 근거 '+'https://ai-arena-genrank.vercel.app'+url,'\n#'+tags.join(' #')].filter(Boolean).join('\n')}
+ return {hook:hooks[k]||s.title,title,caption:[q.question,s.fact,k==='battle'||k==='reverse'?'AI Arena 배점 · 1위 3점, 2위 2점, 3위 1점':s.why,k==='market'?'시장별 모델 구성과 측정일이 다릅니다.':q.survey?'분석 표본 안에서의 결과입니다.':'',s.dates||'측정 회차 '+q.week,'출처: GenRank.com · AI Arena 자체 집계',source,s.comparison&&k==='market'?'https://www.genrank.com/en-us/q/'+s.comparison.slug:'',s.wiki?.credit,'분석 근거 '+'https://ai-arena-genrank.vercel.app'+url,'\n#'+tags.join(' #')].filter(Boolean).join('\n')}
 }
 export function designs(prefs,refresh){
  const grid=$('#themes')

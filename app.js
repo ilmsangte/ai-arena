@@ -71,8 +71,8 @@ function titleCard(t,end,bg,cell,fg,fc){
  lines(end?color('comment').trim()||'여러분의 선택은?':introLine(),1315,76,fc)
  c.restore()
  if(data.custom){txt(data.credit,540,1794,36,ink(bg),980,'center');txt(data.dateLine,540,1854,32,ink(bg),980,'center');return}
- txt('출처: GenRank.com   ·   '+(data.story.dates||data.week),540,1794,36,ink(bg),980,'center')
- txt('AI Arena 자체 집계',540,1854,32,ink(bg),980,'center')
+ txt('출처: GenRank.com   ·   '+(data.story.wiki?'한국어 '+data.week+' · AI Arena 자체 집계':data.story.dates||data.week),540,1794,36,ink(bg),980,'center')
+ txt(data.story.wiki?'Wikimedia Analytics · 영어판 · '+data.story.wiki.end+' UTC 기준 7일 / 30일':'AI Arena 자체 집계',540,1854,32,ink(bg),980,'center')
 }
 function frame(t){
  const last=t+1e-7>=timeline.end&&enabled('outro')

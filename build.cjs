@@ -25,6 +25,7 @@ for(const job of ['compare','fetch']){
  if(fs.existsSync(file))clean.refreshError=fs.readFileSync(file,'utf8')==='limit'?'limit':'error'
 }
 require('./stories.cjs')(clean)
+if(fs.existsSync('wiki-data.json'))require('./wiki.cjs')(clean,require('./wiki-data.json'))
 clean.brands=require('./brands.json')
 for(const q of [...clean.items,...clean.reports])for(const s of q.stories||[]){
  const file=q.slug+'-'+s.kind+'-'+q.week+'.jpg'

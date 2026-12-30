@@ -7,7 +7,7 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const empty={saved:[],plans:[],history:[],interests:[],hide:false}
 let state={...empty,...get(key,{})},catalog,changes={}
 const uid=q=>[q.slug,q.story?.kind||'battle',q.week].join('|')
-const signature=q=>q.custom?q.revision:q.survey?JSON.stringify(q.sample):JSON.stringify(q.rows.map(r=>[r.model,...r.answers.map(a=>a.id||a.name)]).sort())
+const signature=q=>q.story?.wiki?q.story.wiki.signature+JSON.stringify(q.rows):q.custom?q.revision:q.survey?JSON.stringify(q.sample):JSON.stringify(q.rows.map(r=>[r.model,...r.answers.map(a=>a.id||a.name)]).sort())
 const records=q=>state.history.filter(r=>r.slug===q.slug&&(r.kind||'battle')===(q.story?.kind||'battle'))
 const done=q=>records(q).some(r=>r.week===q.week&&r.signature===signature(q))
 const liked=q=>state.interests.includes(q.category)

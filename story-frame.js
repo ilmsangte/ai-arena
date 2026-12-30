@@ -83,8 +83,8 @@ export function storyboard(story){
  const note=lines(s.note,960,48,2)
  note.forEach((v,k)=>center(v,1612+k*60,48))
  if(data.custom){center(data.credit,1794,36,ink(bg));center(data.dateLine,1854,32,ink(bg));return}
- center('출처: GenRank.com   ·   '+(story.dates||data.week),1794,36,ink(bg))
- center('AI Arena 자체 집계',1854,32,ink(bg))
+ center('출처: GenRank.com   ·   '+(data.story.wiki?'한국어 '+data.week+' · AI Arena 자체 집계':story.dates||data.week),1794,36,ink(bg))
+ center(data.story.wiki?'Wikimedia Analytics · 영어판 · '+data.story.wiki.end+' UTC 기준 7일 / 30일':'AI Arena 자체 집계',1854,32,ink(bg))
  }
  return {times,draw}
 }
