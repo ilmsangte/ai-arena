@@ -4,15 +4,24 @@ Windows Chrome, 높이 900px. 900px 미만은 터치 에뮬레이션이며 실�
 
 | 폭 | 홈 제목 | 홈·선택·생성 버튼 높이 | 미리보기와 설정 | 화면 |
 |---|---|---|---|---|
-| 360 | 26px | 47/44/50px | 세로 1열 | [홈](live/start360.jpg) · [선택](live/choices360.jpg) · [편집](live/studio360.jpg) |
-| 390 | 27.3px | 47/44/50px | 세로 1열 | [홈](live/start390.jpg) · [선택](live/choices390.jpg) · [편집](live/studio390.jpg) |
-| 430 | 30.1px | 47/44/50px | 세로 1열 | [홈](live/start430.jpg) · [선택](live/choices430.jpg) · [편집](live/studio430.jpg) |
-| 768 | 38px | 52/44/58~82px | 좌우 2열 | [홈](live/start768.jpg) · [선택](live/choices768.jpg) · [편집](live/studio768.jpg) |
-| 1440 | 56px | 58/44/58px | 좌우 2열 | [홈](live/start1440.jpg) · [선택](live/choices1440.jpg) · [편집](live/studio1440.jpg) |
+| 360 | 30.24px | 46/44/50px | 세로 1열 | [홈](live/start360.jpg) · [선택](live/choices360.jpg) · [편집](live/studio360.jpg) |
+| 390 | 32.76px | 46/44/50px | 세로 1열 | [홈](live/start390.jpg) · [선택](live/choices390.jpg) · [편집](live/studio390.jpg) |
+| 430 | 36.12px | 46/44/50px | 세로 1열 | [홈](live/start430.jpg) · [선택](live/choices430.jpg) · [편집](live/studio430.jpg) |
+| 768 | 42px | 48/44/82px | 좌우 2열 | [홈](live/start768.jpg) · [선택](live/choices768.jpg) · [편집](live/studio768.jpg) |
+| 1440 | 62.64px | 48/44/58px | 좌우 2열 | [홈](live/start1440.jpg) · [선택](live/choices1440.jpg) · [편집](live/studio1440.jpg) |
 
-15개 화면에서 주요 텍스트 잘림은 관측되지 않았다. 최초 768px 홈에서 회전 장식 때문에 2px 넘침을 발견해 태블릿 장식 범위만 좁혔다. 재검사에서 15개 화면 모두 본문 너비가 뷰포트 안에 들어왔다. 모든 문자열이나 OS 글꼴 확대 조합을 검사한 것은 아니다.
+[Signal Orange 스타일](../style.css)을 적용한 15개 화면에서 주요 텍스트 잘림과 가로 넘침을 발견하지 못했다. 모든 OS의 글꼴 확대 조합을 검사한 것은 아니다.
 
-[디자인 토큰](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/style.css#L25) · [720px 전환](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/style.css#L3) · [현재 CSS](../style.css). 브랜드 #6846b6, 라벤더 #e7ddf7, 배경 #f6f3eb, 카드 #fff, 본문 #24202e. system-ui → Malgun Gothic → sans-serif. 모바일 보조문 12px, 본문 예시 14px, 소제목 17px. 패널 여백 24px/모바일 19px. 경계 1px #e3ded6, 카드 18px·컨트롤 12px 곡률. 외부 그림자 0 6px 16px #39284e09 및 0 2px 3px #39284e06, 내부 inset 0 2px 4px #3024440c. 보라색 제작 버튼과 흰색 저장 버튼을 구분한다. 기본 편집은 펼치고 세부 설정은 접는다. 720px 이하에서 하단 탐색과 세로 편집으로 전환한다.
+## Signal Orange 전후
+
+| 화면 | 이전 | 현재 |
+|---|---|---|
+| 모바일 | [보라색 390px](signal/before390.jpg) | [Signal Orange 390px](live/start390.jpg) |
+| PC | [보라색 1440px](signal/before1440.jpg) | [Signal Orange 1440px](live/start1440.jpg) |
+
+아이보리 #F8F4EB 위에 흰 패널을 두고, 로고와 제작 버튼에는 #C64B28, 선택 배경에는 #F3D9C8을 쓴다. 기본 본문 #292722와 배경의 대비는 13.59:1, 보조문 #655F56은 5.75:1, 흰 글자와 제작 버튼은 4.73:1, 선택 배경과 #99381D 텍스트는 5.30:1이다. 성공은 #11654A, 오류는 #A61936으로 구분한다.
+
+system-ui와 Malgun Gothic을 사용한다. 추천 제목 18px(모바일 17px), 설명 14px, 카드 안 여백 16px(모바일 14px), 경계 1px #E2DBD0, 카드 18px·컨트롤 12px 곡률이다. 외부 그림자는 0 6px 16px #56362209와 0 2px 3px #56362206, 입력부는 inset 0 2px 4px #3927190c다. 720px 이하에서 하단 탐색과 세로 편집으로 전환한다. 영상 안의 채널·색상·프리셋은 별도 설정이다.
 
 ## 제작 중에 무엇을 먼저 보는가
 

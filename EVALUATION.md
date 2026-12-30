@@ -1,6 +1,8 @@
 # AI Arena 검증 기록 · 8개 분야 24조건
 
-[공개 페이지 검증 코드](evidence-test.cjs)와 [정적 문서 생성기](verification.cjs)를 함께 확인할 수 있다. 구현 줄 링크는 해당 기능을 검증한 6286bb7에 고정했다. 최신 문서와 검증 페이지 생성기는 현재 브랜치에서 읽는다. [대표 질문과 5편 비교](docs/VIDEO-RESULTS.md) · [API와 실행 방법](README.md) · [갱신 이력과 코드 지도](docs/OPERATIONS.md). 화면 캡처는 시각 자료이며 동작·HTTP 검사는 각 절의 테스트와 함께 확인한다.
+[공개 페이지 검증 코드](evidence-test.cjs)와 [정적 문서 생성기](verification.cjs)를 함께 확인할 수 있다. 기존 제작 엔진의 줄 링크는 검증 당시 버전을 가리킨다. 변경된 화면 코드는 파일명과 함수로 찾을 수 있다. 최신 문서와 검증 페이지 생성기는 현재 브랜치에서 읽는다. [대표 질문과 5편 비교](docs/VIDEO-RESULTS.md) · [API와 실행 방법](README.md) · [갱신 이력과 코드 지도](docs/OPERATIONS.md). 화면 캡처는 시각 자료이며 동작·HTTP 검사는 각 절의 테스트와 함께 확인한다.
+
+[Signal Orange 개편 전후](docs/MOBILE-VERIFICATION.md) · [검색과 바로 제작 검사](signal-test.cjs). 공개 추천은 GenRank 스냅샷 기반이다. 웹사이트의 브랜드 변경은 사용자 영상 프리셋을 바꾸지 않는다.
 
 ## 1. 독창성
 
@@ -34,11 +36,11 @@
 
 ### 7. 누가 언제
 
-[화면 열기](https://ai-arena-genrank.vercel.app/) → 오늘 올릴 소재가 없는 1인 제작자가 추천 열기. [discovery](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L258) · [release-check.cjs](release-check.cjs) · 추천 카드 노출. [자료](docs/USER-WORKFLOW.md) · [화면](docs/live/discover.jpg). 검증 범위 및 한계 · 사용자 인터뷰 없음.
+[화면 열기](https://ai-arena-genrank.vercel.app/) → 오늘 올릴 소재가 없는 1인 제작자가 추천 열기. [discovery](ui.js) · [release-check.cjs](release-check.cjs) · 추천 카드 노출. [자료](docs/USER-WORKFLOW.md) · [화면](docs/live/discover.jpg). 검증 범위 및 한계 · 사용자 인터뷰 없음.
 
 ### 8. 첫 한 줄
 
-[화면 열기](https://ai-arena-genrank.vercel.app/) → 질문은 하나, 쇼츠는 여러 편 문구와 샘플 확인. [showcase](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L90) · [release-check.cjs](release-check.cjs) · 샘플 재생. [자료](docs/USER-WORKFLOW.md) · [화면](docs/live/home.jpg). 검증 범위 및 한계 · 자동 재생은 기기 의존.
+[화면 열기](https://ai-arena-genrank.vercel.app/) → 질문 하나로 쇼츠 여러 편 문구와 샘플 확인. [showcase](ui.js) · [release-check.cjs](release-check.cjs) · 샘플 재생. [자료](docs/USER-WORKFLOW.md) · [화면](docs/live/home.jpg). 검증 범위 및 한계 · 자동 재생은 기기 의존.
 
 ### 9. 재방문
 
@@ -62,39 +64,39 @@
 
 ### 13. 서비스 고유 구성
 
-[화면 열기](https://ai-arena-genrank.vercel.app/) → 세로 샘플 옆에서 제작 및 저장 선택. [body](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/style.css#L25) · [viewport-test.cjs](viewport-test.cjs) · 홈 CTA 클릭 가능. [자료](docs/MOBILE-VERIFICATION.md) · [화면](docs/live/home.jpg). 검증 범위 및 한계 · 독창성은 정성 판단.
+[화면 열기](https://ai-arena-genrank.vercel.app/) → 세로 샘플 옆에서 제작 및 저장 선택. [body](style.css) · [viewport-test.cjs](viewport-test.cjs) · 홈 CTA 클릭 가능. [자료](docs/MOBILE-VERIFICATION.md) · [화면](docs/live/home.jpg). 검증 범위 및 한계 · 독창성은 정성 판단.
 
 ### 14. 화면 문구
 
-[화면 열기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko) → 만들 영상 선택에서 완성본 ZIP 저장까지 확인. [choices](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L61) · [viewport-test.cjs](viewport-test.cjs) · 선택→생성 통과. [자료](docs/MOBILE-VERIFICATION.md) · [화면](docs/live/select.jpg). 검증 범위 및 한계 · 한국어 화면.
+[화면 열기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko) → 만들 영상 선택에서 완성본 ZIP 저장까지 확인. [choices](ui.js) · [viewport-test.cjs](viewport-test.cjs) · 선택→생성 통과. [자료](docs/MOBILE-VERIFICATION.md) · [화면](docs/live/select.jpg). 검증 범위 및 한계 · 한국어 화면.
 
 ### 15. 반응형 위계
 
-[화면 열기](https://ai-arena-genrank.vercel.app/) → 기본·세부 설정과 미리보기 5개 폭 검사. [@media](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/style.css#L3) · [viewport-test.cjs](viewport-test.cjs) · 15화면 점검. [자료](docs/MOBILE-VERIFICATION.md) · [화면](docs/live/studio390.jpg). 검증 범위 및 한계 · Chrome 에뮬레이션.
+[화면 열기](https://ai-arena-genrank.vercel.app/) → 기본·세부 설정과 미리보기 5개 폭 검사. [@media](style.css) · [viewport-test.cjs](viewport-test.cjs) · 15화면 점검. [자료](docs/MOBILE-VERIFICATION.md) · [화면](docs/live/studio390.jpg). 검증 범위 및 한계 · Chrome 에뮬레이션.
 
 ## 6. 검색 노출
 
 ### 16. 초기 HTML
 
-[화면 열기](https://ai-arena-genrank.vercel.app/) → 소스에서 질문 16개와 추천 확인. [emit](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/seo.cjs#L24) · [seo-test.cjs](seo-test.cjs) · 초기 본문 존재. [자료](docs/SEO-VERIFICATION.md) · [화면](docs/live/home.jpg). 검증 범위 및 한계 · 편집은 JS 필요.
+[화면 열기](https://ai-arena-genrank.vercel.app/) → 소스에서 질문 16개와 추천 확인. [emit](seo.cjs) · [seo-test.cjs](seo-test.cjs) · 초기 본문 존재. [자료](docs/SEO-VERIFICATION.md) · [화면](docs/live/home.jpg). 검증 범위 및 한계 · 편집은 JS 필요.
 
 ### 17. 고유 메타
 
-[화면 열기](https://ai-arena-genrank.vercel.app/sitemap.xml) → 사이트맵 176개 제목·설명·이미지 대조. [og](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/seo.cjs#L4) · [seo-test.cjs](seo-test.cjs) · 각 176개 고유. [자료](docs/SEO-VERIFICATION.md) · [화면](docs/live/choices1440.jpg). 검증 범위 및 한계 · 색인 보장 없음.
+[화면 열기](https://ai-arena-genrank.vercel.app/sitemap.xml) → 사이트맵 176개 제목·설명·이미지 대조. [og](seo.cjs) · [seo-test.cjs](seo-test.cjs) · 각 176개 고유. [자료](docs/SEO-VERIFICATION.md) · [화면](docs/live/choices1440.jpg). 검증 범위 및 한계 · 색인 보장 없음.
 
 ### 18. 독립 주소
 
-[화면 열기](https://ai-arena-genrank.vercel.app/categories/products) → 질문·브랜드·분야의 canonical 확인. [emit](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/seo.cjs#L24) · [seo-test.cjs](seo-test.cjs) · canonical 일치. [자료](docs/SEO-VERIFICATION.md) · [화면](docs/live/choices390.jpg). 검증 범위 및 한계 · 유형 옵션은 공유.
+[화면 열기](https://ai-arena-genrank.vercel.app/categories/products) → 질문·브랜드·분야의 canonical 확인. [emit](seo.cjs) · [seo-test.cjs](seo-test.cjs) · canonical 일치. [자료](docs/SEO-VERIFICATION.md) · [화면](docs/live/choices390.jpg). 검증 범위 및 한계 · 유형 옵션은 공유.
 
 ## 7. GenRank.com 연결
 
 ### 19. 원문 링크
 
-[화면 열기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko) → 질문 원문과 개별 브랜드 62개 연결 확인. [brand](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L6) · [release-check.cjs](release-check.cjs) · 62개 고유 브랜드 원문. [자료](docs/DATA-FINDINGS.md) · [화면](docs/live/sources.jpg). 검증 범위 및 한계 · 외부 자동 접근 403.
+[화면 열기](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko) → 질문 원문과 개별 브랜드 62개 연결 확인. [brand](ui.js) · [release-check.cjs](release-check.cjs) · 62개 고유 브랜드 원문. [자료](docs/DATA-FINDINGS.md) · [화면](docs/live/sources.jpg). 검증 범위 및 한계 · 외부 자동 접근 403.
 
 ### 20. 측정 주
 
-[화면 열기](https://ai-arena-genrank.vercel.app/questions/apps-organizing-personal-life-ko?kind=market) → 기획서와 완료 화면의 출처·날짜 대조. [credit](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L33) · [release-check.cjs](release-check.cjs) · 국가 비교 원문 2개. [자료](docs/DATA-FINDINGS.md) · [화면](docs/live/sources.jpg). 검증 범위 및 한계 · 국가별 날짜 차이.
+[화면 열기](https://ai-arena-genrank.vercel.app/questions/apps-organizing-personal-life-ko?kind=market) → 기획서와 완료 화면의 출처·날짜 대조. [credit](ui.js) · [release-check.cjs](release-check.cjs) · 국가 비교 원문 2개. [자료](docs/DATA-FINDINGS.md) · [화면](docs/live/sources.jpg). 검증 범위 및 한계 · 국가별 날짜 차이.
 
 ### 21. 캐시와 갱신
 
@@ -108,7 +110,7 @@
 
 ### 23. 화면 복구
 
-[화면 열기](https://ai-arena-genrank.vercel.app/verification/errors) → 빈 결과·지연·429 등 11개 상태 재현. [load](https://github.com/ilmsangte/ai-arena/blob/6286bb716ad4ba539e4806780f06a760b4544fad/ui.js#L172) · [errors-test.cjs](errors-test.cjs) · 11종 안내·복구 확인. [자료](docs/ERROR-HANDLING.md) · [화면](docs/state-429.jpg). 검증 범위 및 한계 · 장애 주입 테스트.
+[화면 열기](https://ai-arena-genrank.vercel.app/verification/errors) → 빈 결과·지연·429 등 11개 상태 재현. [load](ui.js) · [errors-test.cjs](errors-test.cjs) · 11종 안내·복구 확인. [자료](docs/ERROR-HANDLING.md) · [화면](docs/state-429.jpg). 검증 범위 및 한계 · 장애 주입 테스트.
 
 ### 24. 문서와 실행
 

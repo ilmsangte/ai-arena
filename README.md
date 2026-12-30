@@ -8,7 +8,7 @@
 |---|---|---|
 | [![5개 소재](docs/live/select.jpg)](https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko) | [![모바일 편집](docs/live/editor.jpg)](docs/live/studio1440.jpg) | [![여러 완성본](docs/batch-mobile-results.jpg)](docs/batch-results.jpg) |
 
-[모바일 홈](docs/live/home.jpg) · [개별 영상과 제목](docs/live/complete.jpg) · [PC 편집](docs/live/studio1440.jpg). 시연 영상은 [촬영 당시 버전](https://github.com/ilmsangte/ai-arena/commit/e3af88d7a82ff0a53d3a0a5ac0f3e08e196f06cd)이며 이후 첫 화면과 출처 안내가 개선됐습니다.
+[개편 전 모바일](docs/signal/before390.jpg) · [모바일 홈](docs/live/start390.jpg) · [개별 영상과 제목](docs/live/complete.jpg) · [새 PC 홈](docs/live/start1440.jpg) · [PC 편집](docs/live/studio1440.jpg). 시연 영상은 [촬영 당시 버전](https://github.com/ilmsangte/ai-arena/commit/e3af88d7a82ff0a53d3a0a5ac0f3e08e196f06cd)이며 이후 첫 화면과 출처 안내가 개선됐습니다.
 
 ## 실제 사용하는 GenRank API
 
@@ -32,6 +32,10 @@ npm start
 ```
 
 브라우저에서 `http://127.0.0.1:4174/`를 엽니다. 기본 실행과 `npm run build`에는 키가 필요 없습니다. 데이터를 갱신할 때만 로컬 프로세스에 `GENRANK_API_KEY`를 설정합니다. [.env.example](.env.example)은 자동 로드되지 않습니다. [수집·배포 순서](docs/OPERATIONS.md)
+
+## Signal Orange로 바뀐 제작 화면
+
+여러 추천 중 제작할 소재를 발견하는 순간을 번트 오렌지(#C64B28)로 표시했습니다. 아이보리 바탕에 주제·추천 이름 검색, 영상 만들기와 자체 제작을 먼저 놓고, 카드에는 영상 프레임과 추천 이유를 담았습니다. [모바일 홈](docs/live/start390.jpg) · [PC 홈](docs/live/start1440.jpg) · [개편 전후와 대비](docs/MOBILE-VERIFICATION.md). 시연 영상은 이전 웹 디자인이며 저장된 영상 색상은 바뀌지 않습니다.
 
 ## 보드게임 1위 표를 가장 많이 받은 게임이 왜 2위일까?
 

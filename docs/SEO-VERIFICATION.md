@@ -4,7 +4,7 @@
 
 | URL = canonical | HTTP | title | description | og:image | 초기 본문 |
 |---|---|---|---|---|---|
-| https://ai-arena-genrank.vercel.app/ | 200 | 질문 하나로 여러 편의 쇼츠 만들기 &#124; AI Arena | GenRank 추천 데이터에서 종합 순위 역전과 숨은 공통 추천을 발견하세요. 한 번의 설정으로 여러 MP4와 제목·캡션을 제작해 ZIP으로 저장합니다. | https://ai-arena-genrank.vercel.app/og/home.jpg | 질문은 하나,쇼츠는 여러 편. · 추천과 질문 16개 |
+| https://ai-arena-genrank.vercel.app/ | 200 | 질문 하나로 여러 편의 쇼츠 만들기 &#124; AI Arena | GenRank 추천 데이터에서 종합 순위 역전과 숨은 공통 추천을 발견하세요. 한 번의 설정으로 여러 MP4와 제목·캡션을 제작해 ZIP으로 저장합니다. | https://ai-arena-genrank.vercel.app/og/home.jpg | 질문 하나로쇼츠 여러 편. · 추천과 질문 16개 |
 | https://ai-arena-genrank.vercel.app/questions/board-games-families-kids-ko | 200 | 아이와 가족이 함께 즐기기 좋은 보드게임은? 쇼츠 만들기 &#124; AI Arena | 아이와 가족이 함께 즐기기 좋은 보드게임은? AI 6곳의 추천과 자체 집계를 확인하고 20초 MP4를 만드세요. 스팟 잇! · 할리갈리 · 영리한 여우 | https://ai-arena-genrank.vercel.app/og/board-games-families-kids-ko.jpg | 아이와 가족이 함께 즐기기 좋은 보드게임은? · 모델 6곳 답변 18개 |
 | https://ai-arena-genrank.vercel.app/categories/products | 200 | 제품 쇼츠 소재 &#124; AI Arena | 제품 분야의 GenRank 질문 5개에서 영상 주제를 찾고 20초 MP4를 제작하세요. | https://ai-arena-genrank.vercel.app/og/products.jpg | 제품 · 질문 5개 |
 | https://ai-arena-genrank.vercel.app/brands/8886ec21-c2c2-495c-b0bb-cb2b37e35640 | 200 | Kindle Paperwhite 추천 영상 소재 &#124; AI Arena | Kindle Paperwhite 관련 질문과 모델별 추천 순위를 확인하세요. 가장 좋은 전자책 리더기는? | https://ai-arena-genrank.vercel.app/og/8886ec21-c2c2-495c-b0bb-cb2b37e35640.jpg | Kindle Paperwhite · 추천된 질문과 원문 |

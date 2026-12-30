@@ -3,11 +3,11 @@ GlobalFonts.registerFromPath('node_modules/pretendard/dist/public/static/Pretend
 const base='https://ai-arena-genrank.vercel.app'
 function og(name,title,subtitle){
  const g=createCanvas(1200,630),c=g.getContext('2d')
- c.fillStyle='#6846B6';c.fillRect(0,0,1200,630);c.fillStyle='#E7DDF7';c.font='46px Arena';c.fillText('AI Arena   /   SHORTS STUDIO',70,102)
- c.fillStyle='white';c.font='78px Arena'
+ c.fillStyle='#F8F4EB';c.fillRect(0,0,1200,630);c.fillStyle='#C64B28';c.fillRect(70,55,12,55);c.font='46px Arena';c.fillText('AI Arena   /   SHORTS STUDIO',105,102)
+ c.fillStyle='#292722';c.font='78px Arena'
  let lines=[''];for(const word of title.split(' ')){if(c.measureText(lines.at(-1)+word).width>1040)lines.push('');lines[lines.length-1]+=word+' '}
  lines.forEach((l,i)=>c.fillText(l,70,310-44*(lines.length-1)+i*92,1050))
- c.font='40px Arena';c.fillText(subtitle,70,492,1050);c.font='31px Arena';c.fillText('20초 MP4   ·   출처: GenRank.com',70,564)
+ c.fillStyle='#99381d';c.font='40px Arena';c.fillText(subtitle,70,492,1050);c.fillStyle='#655F56';c.font='31px Arena';c.fillText('20초 MP4   ·   출처: GenRank.com',70,564)
  fs.writeFileSync('dist/og/'+name+'.jpg',g.toBuffer('image/jpeg',90))
 }
 module.exports=function generate(data,tally){
