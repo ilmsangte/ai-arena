@@ -40,6 +40,7 @@ export function selection(q){
  boxes.forEach(el=>el.checked=btn.dataset.all==='yes');draw()
  }
  draw()
+ for(const control of host.querySelectorAll("[data-pick],[data-all]"))control.disabled=false
 }
 export function batch(items,api){
  const jobs=items.map((q,index)=>({q,index,state:'제작 대기',speed:'',frames:0,done:0}))

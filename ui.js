@@ -61,10 +61,10 @@ function cover(q){
 }
 function choices(q){
  if(!q.ready||!q.stories?.length)return '<p class="panel">제작할 영상 자료가 부족합니다. <a class="origin" href="/explore">다른 소재 찾기</a></p>'
- return '<section class="choices"><h2>이 소재로 만드는 영상 '+q.stories.length+'편</h2><div class="tools"><button class="tool" data-all="yes">전체 선택</button><button class="tool" data-all="no">전체 선택 해제</button></div><div class="options">'+q.stories.map(s=>{
+ return '<section class="choices"><h2>이 소재로 만드는 영상 '+q.stories.length+'편</h2><div class="tools"><button class="tool" disabled data-all="yes">전체 선택</button><button class="tool" disabled data-all="no">전체 선택 해제</button></div><div class="options">'+q.stories.map(s=>{
  const v=choose(q,s.kind)
- return '<section class="panel option" aria-current="'+(q.story?.kind===s.kind)+'"><a href="'+planUrl(v)+'">'+cover(v)+'<div><b>'+s.label+' · <span class="duration">20초</span></b><h3>'+esc(s.title)+'</h3><p>'+esc(s.fact)+'</p><small>'+esc(s.why)+'</small></div></a>'+credit(v)+'<div class="line"><a class="origin" href="'+planUrl(v)+'#script">기획서 · 근거</a><label class="pickToggle"><input type="checkbox" data-pick value="'+s.kind+'" aria-label="'+s.label+' 선택"> 선택</label></div></section>'
- }).join('')+'</div><div class="packBar"><strong id="picked" aria-live="polite"></strong><a id="prepare" class="tool launch">영상 설정</a></div></section>'
+ return '<section class="panel option" aria-current="'+(q.story?.kind===s.kind)+'"><a href="'+planUrl(v)+'">'+cover(v)+'<div><b>'+s.label+' · <span class="duration">20초</span></b><h3>'+esc(s.title)+'</h3><p>'+esc(s.fact)+'</p><small>'+esc(s.why)+'</small></div></a>'+credit(v)+'<div class="line"><a class="origin" href="'+planUrl(v)+'#script">기획서 · 근거</a><label class="pickToggle"><input type="checkbox" disabled data-pick value="'+s.kind+'" aria-label="'+s.label+' 선택"> 선택</label></div></section>'
+ }).join('')+'</div><div class="packBar"><strong id="picked" aria-live="polite">영상 선택 준비 중…</strong><a id="prepare" class="tool launch">영상 설정</a></div></section>'
 }
 function script(q){
  const s=q.story
