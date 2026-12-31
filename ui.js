@@ -91,6 +91,21 @@ function report(q){
 
 function searchBox(){return `<div class="search"><input type="search" placeholder="주제나 추천 이름 검색" aria-label="질문 검색"><button aria-label="검색">${svg(1)}</button></div>`}
 function showcase(data){
+ const movie=data.items.find(x=>x.ready&&x.slug==='film-hollywood-best-general-2'&&x.week==='2026-12-27'&&x.stories.some(s=>s.wiki?.end==='2026-12-29'))
+ if(movie){
+ const v=choose(movie,'wiki')
+ return `<section class="wrap cutDesk">
+ <div class="headline"><div class="edition"><svg width="33" height="23" viewBox="0 0 40 26" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="6" r="5"/><circle cx="6" cy="20" r="5"/><path d="M10 8L38 24M10 18L38 2"/></svg> SHORTS STUDIO　 /　 AI ARENA</div>
+ <h1>질문 하나로<br><i>쇼츠</i> <strong>여러 편.</strong></h1>
+ <p>오늘 올릴 소재부터 게시용 MP4까지, 한 번에.</p></div>
+ <div class="cutSearch">${searchBox()}<div class="shortcuts"><a href="/explore">모든 소재 보기 ↗</a><a href="/?page=custom">＋ 자체 제작</a></div></div>
+ <article class="clipping"><div class="screen"><video muted autoplay loop controls playsinline preload="metadata" poster="/media/${v.story.poster}" aria-label="프레스티지 비교 영상" src="/media/proof/wiki.mp4"></video><button hidden class="watch">▶ 재생</button></div>
+ <div class="take"><b class="stamp">오늘의 소재</b><h2>프레스티지</h2><p>영화 5편 중<br>위키 조회 <span class="ring">1위</span><br>AI 추천은 5위?</p>
+ <svg class="doodle" viewBox="0 0 115 55" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M106 8Q91 57 60 27C40 -3 96 13 58 35Q41 47 7 37M21 26L6 37L20 51"/></svg>
+ <a href="/media/proof/wiki.mp4" download>샘플 MP4 저장 ↓</a></div>
+ <div class="byline">${original('ko-kr/q/'+v.slug,'GenRank.com')} · <time>${v.week}</time><br><a class="origin" href="${v.story.wiki.links.find(x=>x.title==='The Prestige').api}">Wikimedia · 영어판<br>2026.11.30–12.29 UTC</a></div></article>
+ <div class="cutStart"><a class="primary create" href="${makeUrl(v)}">▶　바로 영상 만들기</a><a href="${planUrl(v)}#chooseVideos">여러 편 선택 →</a></div></section>`
+ }
  const example=data.items.find(x=>x.slug==='board-games-families-kids-ko'&&x.ready&&x.stories?.some(s=>s.kind==='reverse'))
  const story=example?.stories.find(s=>s.kind==='reverse')
  const useBoard=example?.week==='2026-12-27'
@@ -140,7 +155,7 @@ function home(data){ let cat=categoryId||params.get('cat')||'all'
  $('#list').innerHTML='<section class="panel" role="status">이 분야에는 수집된 질문이 없습니다. <a class="origin" href="/explore">전체 소재 보기</a></section>'
  return
  }
- $('#list').innerHTML=(!data.items.some(q=>(cat==='all'||q.category===cat)&&q.ready)?'<p class="panel">이 분야에는 제작 가능한 소재가 없습니다. <a class="origin" href="/explore">다른 분야 탐색</a></p>':'')+(shown.map(q=>`<div class="listing"><a class="row" href="/questions/${encodeURIComponent(q.slug)}"><span class="tag ${q.category}">${labels[q.category]}</span><strong>${esc(q.question)}</strong><small>${q.stories?.length||0}편 · AI ${q.count}/6</small><b>${q.score??'–'}점</b><span class="ready">${q.ready?'제작 가능':'데이터 부족'}</span>${svg(3)}</a>${questionSource(q)}</div>`).join('')||'<section class="panel">검색 결과가 없습니다. 다른 키워드로 검색해 보세요. <a class="origin" href="/explore">전체 질문 보기</a></section>')
+ $('#list').innerHTML=(!data.items.some(q=>(cat==='all'||q.category===cat)&&q.ready)?'<p class="panel">이 분야에는 제작 가능한 소재가 없습니다. <a class="origin" href="/explore">다른 분야 탐색</a></p>':'')+(shown.map(q=>`<div class="listing"><a class="row" href="/questions/${encodeURIComponent(q.slug)}">${page==="home"?"":poster(q)}<span class="tag ${q.category}">${labels[q.category]}</span><strong>${esc(q.question)}</strong><small>${q.stories?.length||0}편 · AI ${q.count}/6</small><b>${q.score??'–'}점</b><span class="ready">${q.ready?'제작 가능':'데이터 부족'}</span>${svg(3)}</a><div class="rowLinks">${questionSource(q)} · ${q.week}${q.ready?`<a class="origin" href="${makeUrl(choose(q,'battle'))}">바로 제작 →</a>`:""}</div></div>`).join('')||'<section class="panel">검색 결과가 없습니다. 다른 키워드로 검색해 보세요. <a class="origin" href="/explore">전체 질문 보기</a></section>')
  }
  input.oninput=draw;$('.search button').onclick=()=>{draw();$('#catalog').scrollIntoView({block:'start'})};input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) $('.search button').click()}
  document.querySelectorAll('.cats a').forEach(b=>b.onclick=()=>{if(input.value)b.search='?q='+encodeURIComponent(input.value)})
@@ -252,7 +267,7 @@ async function load(){
  document.title=(page==='settings'?'기본 영상 설정':(items.length>1?'일괄 제작':q.story.label)+' · '+q.question)+' | AI Arena'
  if(q.survey)$('footer').innerHTML=credit(q)
  const multi=items.length>1
- main.innerHTML=`<div class="wrap inner"><a href="${planUrl(q)+(multi?(q.survey?'?':'&')+'batch='+kinds.join(','):'')}">‹　영상 기획서</a><h1>${page==='settings'?'기본 영상 설정':(multi?'일괄 제작':q.story.label)+' · '+esc(q.question)}</h1>${page==='settings'?'<p>미리보기 질문 · '+esc(q.question)+'</p>':''}${page==='settings'?'<a class="tool" href="/?page=custom">내 데이터로 자체 제작 →</a>':''}${multi?'':desk.mark(q)}${$('#studio').innerHTML}<div id="basisForEditor">${script(q)}</div></div>`
+ main.innerHTML=`<div class="wrap inner"><a href="${planUrl(q)+(multi?(q.survey?'?':'&')+'batch='+kinds.join(','):'')}">‹　영상 기획서</a><h1>${page==='settings'?'기본 영상 설정':(multi?'일괄 제작':q.story.label)+' · '+esc(q.question)}</h1>${page==='settings'?'<p>미리보기 질문 · '+esc(q.question)+'</p>':''}${page==='settings'?'<a class="tool" href="/?page=custom">내 데이터로 자체 제작 →</a>':''}${credit(q)}${multi?'':desk.mark(q)}${$('#studio').innerHTML}<div id="basisForEditor">${script(q)}</div></div>`
  await (await import('/app.js')).init(q,items,script,credit)
 }
 if(typeof window!=='undefined'){
@@ -292,7 +307,7 @@ function discovery(data){
  }
  host.innerHTML=`<div class="line"><h2>지금 만들 쇼츠</h2><a class="origin" href="/explore">전체 소재 →</a></div>
  <div class="tabs">${Object.entries(types).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===type}">${v}</button>`).join('')}</div>
- ${type==="wiki"?'<p>영어판 위키피디아의 7일·30일 문서 조회수와 한국어 AI 추천 순위를 비교합니다.</p>':""}<div class="picks">${list.map((x,i)=>`<div class="panel pick"><a class="pickMain" href="${planUrl(x)}">${cover(x)}<div class="pickText"><b>${x.story.label} · ${labels[x.category]||"전체 표본"}</b><h3>${esc(x.survey?x.story.title:x.question)}</h3><p>${esc(x.reason)}</p><small>${esc(x.dates)}</small></div></a><a class="primary" href="${makeUrl(x)}">바로 영상 만들기　→</a><a class="origin" href="${planUrl(x)}#chooseVideos">여러 편 선택 · 일괄 제작</a>${desk?.tools(x)||""}<div class="pickSource">데이터 출처: ${sources(x,x.story.kind)}</div></div>`).join('')||'<p>'+(raw.length?'제작한 소재가 숨겨져 있습니다. 숨기기를 해제하세요.':'추천 가능한 데이터가 아직 없습니다.')+' <a href="/explore" class="origin">전체 질문 보기</a></p>'}</div>
+ ${type==="wiki"?'<p>영어판 위키피디아의 7일·30일 문서 조회수와 한국어 AI 추천 순위를 비교합니다.</p>':""}<div class="picks">${list.map((x,i)=>`<div class="panel pick"><a class="pickMain" href="${planUrl(x)}">${cover(x)}<div class="pickText"><span class="serial">CUT / 0${i+1}</span><b>${x.story.label} · ${labels[x.category]||"전체 표본"}</b><h3>${esc(x.survey?x.story.title:x.question)}</h3><p>${esc(x.reason)}</p><small>${esc(x.dates)}</small></div></a><a class="primary" href="${makeUrl(x)}">바로 영상 만들기　→</a><a class="origin" href="${planUrl(x)}#chooseVideos">여러 편 선택 · 일괄 제작</a>${desk?.tools(x)||""}<div class="pickSource">데이터 출처: ${sources(x,x.story.kind)}</div></div>`).join('')||'<p>'+(raw.length?'제작한 소재가 숨겨져 있습니다. 숨기기를 해제하세요.':'추천 가능한 데이터가 아직 없습니다.')+' <a href="/explore" class="origin">전체 질문 보기</a></p>'}</div>
  ${desk?.filters()||""}<div class="sync">한국 · ${data.week} 측정 주 · 수집 ${data.fetched?new Date(data.fetched).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'미확인'}　<a class="origin" href="/workspace?view=changes">신규·변경 보기 ↗</a></div>`
  host.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{show(b.dataset.tab);host.querySelector('[aria-pressed=true][data-tab]').focus({preventScroll:true})})
  }

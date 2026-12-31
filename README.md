@@ -1,5 +1,13 @@
 # AI Arena
 
+[실제 대표 영상](https://ai-arena-genrank.vercel.app/media/proof/wiki.mp4) · [바로 제작](https://ai-arena-genrank.vercel.app/?page=make&slug=film-hollywood-best-general-2&kind=wiki) · [GenRank 영화 원문](https://www.genrank.com/ko-kr/q/film-hollywood-best-general-2)
+
+| Cut & Paste · PC | 모바일 |
+|---|---|
+| ![작업대](docs/cut-home1440.jpg) | ![세로 작업대](docs/cut-home390.jpg) |
+
+데이터에서 오려낸 소재를 한 장의 필름과 편집 메모로 묶었습니다. [cut.css](cut.css)의 SVG 노이즈, clip-path 절취선, 테이프와 [ui.js](ui.js)의 showcase 손그림 화살표를 직접 구현했습니다. 종이색 #F3EDDF 위에 검정 잉크 #24221F와 Signal Orange를 쓰고, 제작 버튼은 대비를 위해 #B9401F로 조정했습니다. 굵은 한글 제목과 고정폭 스크랩 번호를 구분했습니다. PC는 검색과 필름을 나란히 놓고 모바일은 영상 다음에 높이 50px 제작 버튼을 배치했습니다. [탐색](docs/cut-explore390.jpg) · [편집](docs/cut-editor390.jpg) · [화면 검사](cut-test.cjs)
+
 매일 정보형 쇼츠를 올리는 1인 크리에이터가 오늘 게시할 소재를 찾지 못했을 때, 실제 AI 답변에서 소재를 고르고 여러 편의 MP4와 게시 문구를 한 번에 만듭니다.
 
 **영어판 위키피디아에서 30일간 가장 많이 읽힌 영화 문서가 AI 추천에서는 5위라면?** 비교한 스릴러 5편 중 프레스티지는 172,956회로 1위, AI 추천 2점으로 5위였습니다. 7일로 좁히면 셔터 아일랜드가 43,637회로 1위입니다. 같은 질문에서 기존 랭킹 편과 조회수 비교 편을 골라 한 번에 제작할 수 있습니다.

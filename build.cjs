@@ -14,7 +14,7 @@ for(const q of clean.items){
 if(process.argv.includes('--snapshot'))fs.writeFileSync('snapshot.json',json)
 const dir='dist/'
 fs.mkdirSync(dir,{recursive:true})
-for(const name of ['custom.js','input-data.js','pack.js','batch.js','editor.js','bgm.js','story-frame.js','workspace.js','style.css','rank.js','app.js'])fs.copyFileSync(name,dir+name)
+for(const name of ['custom.js','input-data.js','pack.js','batch.js','editor.js','bgm.js','story-frame.js','workspace.js','cut.css','style.css','rank.js','app.js'])fs.copyFileSync(name,dir+name)
 fs.mkdirSync(dir+'music',{recursive:true})
 for(const file of ['list.js',...require('./music/list.js').tracks.map(t=>t.file)])fs.copyFileSync('music/'+file,dir+'music/'+file)
 fs.copyFileSync('node_modules/mediabunny/dist/bundles/mediabunny.min.mjs',dir+'b.js')
