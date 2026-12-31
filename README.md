@@ -2,11 +2,13 @@
 
 [실제 대표 영상](https://ai-arena-genrank.vercel.app/media/proof/wiki.mp4) · [바로 제작](https://ai-arena-genrank.vercel.app/?page=make&slug=film-hollywood-best-general-2&kind=wiki) · [GenRank 영화 원문](https://www.genrank.com/ko-kr/q/film-hollywood-best-general-2)
 
-| Cut & Paste · PC | 모바일 |
+| Newspaper Scrapbook · PC | 모바일 |
 |---|---|
 | ![작업대](docs/cut-home1440.jpg) | ![세로 작업대](docs/cut-home390.jpg) |
 
-데이터에서 오려낸 소재를 한 장의 필름과 편집 메모로 묶었습니다. [cut.css](cut.css)의 SVG 노이즈, clip-path 절취선, 테이프와 [ui.js](ui.js)의 showcase 손그림 화살표를 직접 구현했습니다. 종이색 #F3EDDF 위에 검정 잉크 #24221F와 Signal Orange를 쓰고, 제작 버튼은 대비를 위해 #B9401F로 조정했습니다. 굵은 한글 제목과 고정폭 스크랩 번호를 구분했습니다. PC는 검색과 필름을 나란히 놓고 모바일은 영상 다음에 높이 50px 제작 버튼을 배치했습니다. [탐색](docs/cut-explore390.jpg) · [편집](docs/cut-editor390.jpg) · [화면 검사](cut-test.cjs)
+신문에서 오린 기사처럼 영상 제목과 측정일, 출처를 함께 읽고 제작할 수 있도록 구성했습니다. [paper.cjs](paper.cjs)가 불규칙한 윤곽과 밝은 단면, 섬유를 SVG로 그립니다. [cut.css](cut.css)의 9분할 테두리는 배경에만 적용합니다. 아이보리 바탕에 얇은 신문지, 밝은 편집지, 크라프트 메모와 인화지를 구분했습니다. 테이프는 대표 필름과 추천 기사에만 두고 제목 위에 여백을 남겼습니다. 모바일에서는 영상 다음에 50px 제작 버튼을 놓습니다.
+
+[이전 PC](docs/before-scrap1440.jpg) · [이전 모바일](docs/before-scrap390.jpg) · [추천 기사](docs/cut-home-clips390.jpg) · [선택](docs/cut-detail-clips390.jpg) · [편집](docs/cut-editor1440.jpg) · [자체 제작](docs/cut-custom390.jpg) · [작업실](docs/cut-workspace390.jpg) · [제작 진행](docs/cut-progress1366.jpg) · [완료와 다운로드](docs/cut-result1366.jpg) · [화면 검사](cut-test.cjs)
 
 매일 정보형 쇼츠를 올리는 1인 크리에이터가 오늘 게시할 소재를 찾지 못했을 때, 실제 AI 답변에서 소재를 고르고 여러 편의 MP4와 게시 문구를 한 번에 만듭니다.
 
