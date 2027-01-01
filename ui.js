@@ -6,7 +6,7 @@ const categorySource=id=>original('ko-kr/c/'+encodeURIComponent(id),'카테고�
 function brand(a,q){
  const path=a.slug?encodeURIComponent(a.slug):brands[a.id||a.key]?.split('/').pop()
  const id=a.id||a.key
- return '<span class="entity">'+(id?'<a href="/brands/'+encodeURIComponent(id)+'">'+esc(a.name)+'</a>':esc(a.name))+(path?original('ko-kr/e/'+path,'브랜드 원문'):'')+'</span>'
+ return '<span class="entity">'+(id?'<a href="/brands/'+encodeURIComponent(id)+'">'+esc(a.name)+'</a>':esc(a.name))+(path?original('ko-kr/e/'+path,'브랜드 원문'):original('ko-kr/q/'+encodeURIComponent(q.slug),'질문 원문'))+'</span>'
 }
 function footer(q){
  if(q)$('footer').innerHTML='출처: '+questionSource(q)+' · '+categorySource(q.category)
@@ -19,7 +19,7 @@ function brandPage(d,id){
  main.innerHTML=`<div class="wrap inner"><a href="/explore">‹ 영상 소재 탐색</a><h1>${esc(a.name)}</h1><p>출처: ${questionSource(list[0])} · ${brands[id]?original('ko-kr/e/'+brands[id].split('/').pop(),'브랜드 원문'):'브랜드 원문 주소 미확인 · 질문 원문에서 확인하세요.'}</p>
  ${list.map(q=>`<section class="panel"><h2><a href="/questions/${q.slug}">${esc(q.question)} →</a></h2><p>${q.week} 측정 · ${categorySource(q.category)} · ${questionSource(q)}</p>
  ${q.rows.map(r=>{const hit=r.answers.find(x=>x.id===id);return hit?'<div class="answer">'+esc(r.name)+' <b>'+hit.rank+'위</b></div>':''}).join('')}
- <a class="primary" href="/questions/${q.slug}">영상 기획서 보기</a></section>`).join('')}</div>`
+ <a class="primary" href="${q.ready?makeUrl(choose(q,'battle')):'/questions/'+q.slug}">${q.ready?'바로 영상 만들기':'영상 기획서 보기'}</a></section>`).join('')}</div>`
 
 }
 function sources(q,type=q.story?.kind){
@@ -63,7 +63,7 @@ function choices(q){
  if(!q.ready||!q.stories?.length)return '<p class="panel">제작할 영상 자료가 부족합니다. <a class="origin" href="/explore">다른 소재 찾기</a></p>'
  return '<section class="choices" id="chooseVideos"><h2>이 소재로 만드는 영상 '+q.stories.length+'편</h2><div class="tools"><button class="tool" disabled data-all="yes">전체 선택</button><button class="tool" disabled data-all="no">전체 선택 해제</button></div><div class="options">'+q.stories.map(s=>{
  const v=choose(q,s.kind)
- return '<section class="panel option" aria-current="'+(q.story?.kind===s.kind)+'"><a href="'+planUrl(v)+'">'+cover(v)+'<div><b>'+s.label+' · <span class="duration">20초</span></b><h3>'+esc(s.title)+'</h3><p>'+esc(s.fact)+'</p><small>'+esc(s.why)+'</small></div></a>'+credit(v)+'<div class="line"><a class="origin" href="'+planUrl(v)+'#script">기획서 · 근거</a><label class="pickToggle"><input type="checkbox" disabled data-pick value="'+s.kind+'" aria-label="'+s.label+' 선택"> 선택</label></div></section>'
+ return '<section class="panel option" aria-current="'+(q.story?.kind===s.kind)+'"><a href="'+planUrl(v)+'">'+cover(v)+'<div><b>'+s.label+' · <span class="duration">20초</span></b><h3>'+esc(s.title)+'</h3><p>'+esc(s.fact)+'</p><small>'+esc(s.why)+'</small></div></a>'+credit(v)+'<div class="line"><a class="origin" href="'+planUrl(v)+'#script">기획서 · 근거</a><a class="origin" href="'+makeUrl(v)+'">이 편 만들기</a><label class="pickToggle"><input type="checkbox" disabled data-pick value="'+s.kind+'" aria-label="'+s.label+' 선택"> 선택</label></div></section>'
  }).join('')+'</div><div class="packBar"><strong id="picked" aria-live="polite">영상 선택 준비 중…</strong><a id="prepare" class="tool launch">영상 설정</a></div></section>'
 }
 function script(q){
@@ -79,10 +79,10 @@ function script(q){
  return row([v.name,votes+' ('+rank+'위)',hits.length+'회',v.score+'점 · '+v.place+'위'])
  }).join('')+'</tbody></table>'
  }
- const refs=s.wiki?'<h3>영어판 문서와 일별 조회수 원본</h3>'+s.wiki.links.map(i=>'<p><a class="origin" href="'+esc(i.href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a> · <a class="origin" target="_blank" rel="noopener noreferrer" href="'+esc(i.api)+'">30일 원본 ↗</a></p>').join(''):''
- const compare=b?'<h3>'+esc(b.question)+'</h3>'+numeric(b)+b.rows.map(r=>'<p>'+esc(r.name)+' · '+esc(r.answers.map(a=>a.name).join(' → '))+'</p>').join(''):''
+ const refs=s.wiki?questionSource(q)+'<h3>영어판 문서와 일별 조회수 원본</h3>'+s.wiki.links.map(i=>'<p><a class="origin" href="'+esc(i.href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a> · <a class="origin" target="_blank" rel="noopener noreferrer" href="'+esc(i.api)+'">30일 원본 ↗</a></p>').join(''):''
+ const compare=b?sources(q,s.kind)+'<h3>'+esc(b.question)+'</h3>'+numeric(b)+b.rows.map(r=>'<p>'+esc(r.name)+' · '+esc(r.answers.map(a=>a.name).join(' → '))+'</p>').join(''):''
  const sample=q.survey?q.sample.map(x=>'<p><a href="/questions/'+x.slug+'">'+esc(x.question)+'</a> · '+labels[x.category]+' · 공통 '+x.overlap+'/45 · 고유 '+x.div+'개 · 단독 '+esc(x.lone.join(', ')||'없음')+' · '+questionSource(x)+'</p>').join(''):numeric(q)
- return '<section class="panel evidence" id="script"><h3>'+s.label+' · '+esc(q.week)+' · '+(q.survey?q.sample.length+'문항':b?'AI 6곳씩 두 표본':'AI 6곳 · 18자리')+'</h3><strong>'+esc(s.fact)+'</strong><p>'+esc(s.why)+'</p><p>'+esc(s.method)+'</p>'+s.scenes.map(v=>'<p><b><span data-time>'+v.at+'초</span>　'+esc(v.title)+'</b> · '+esc(v.note)+(q.survey?'<br>'+v.rows.map(r=>r.map(esc).join(' ')).join(' · '):'')+'</p>').join('')+(q.survey?'출처: GenRank.com · 아래 문항별 원문':'출처: '+sources(q,s.kind))+'<details><summary>계산표와 분석 데이터 보기</summary>'+refs+compare+(s.matrix?'<table>'+s.matrix.map(row).join('')+'</table>':'')+sample+'</details></section>'
+ return '<section class="panel evidence" id="script"><h3>'+s.label+' · '+esc(q.week)+' · '+(q.survey?q.sample.length+'문항':b?'AI 6곳씩 두 표본':'AI 6곳 · 18자리')+'</h3><strong>'+esc(s.fact)+'</strong><p>'+esc(s.why)+'</p><p>'+esc(s.method)+'</p>'+s.scenes.map(v=>'<p><b><span data-time>'+v.at+'초</span>　'+esc(v.title)+'</b> · '+esc(v.note)+(q.survey?'<br>'+v.rows.map(r=>r.map(esc).join(' ')).join(' · '):'')+'</p>').join('')+(q.survey?'출처: GenRank.com · 아래 문항별 원문':'출처: '+sources(q,s.kind))+'<details><summary>계산표와 분석 데이터 보기</summary>'+refs+compare+(s.matrix?'<table>'+s.matrix.map(row).join('')+'</table>':'')+sample+'</details>'+(page==='detail'?'<a class="origin" href="'+makeUrl(q)+'">이 분석으로 영상 만들기 →</a>':'')+'</section>'
 }
 function report(q){
  main.innerHTML='<div class="wrap inner"><a href="/">‹ 전체 소재</a><section class="plan panel">'+cover(q)+'<div><b>'+q.story.label+' · 기본 20초</b><h1>'+esc(q.story.title)+'</h1><p>'+esc(q.story.fact)+'</p>'+credit(q)+'<a class="primary" href="'+makeUrl(q)+'">미리보기 · 영상 만들기</a></div></section><div id="detailTools">'+(desk?.tools(q)||'')+'</div>'+script(q)+choices(q)+'</div>'
@@ -167,7 +167,7 @@ function detail(q,category){
  const top=q.ready?tally(q.rows):[]
  const dates=q.rows.map(r=>Date.parse(r.date)).filter(Number.isFinite);const measured=dates.length?new Date(Math.max(...dates)+32400000).toISOString().slice(0,10):'일자 미확인'
  main.innerHTML=`<div class="wrap inner"><a href="/explore" id="back">‹　영상 소재 탐색</a><section class="plan panel">${cover(q)}<div><b>${q.story?.label||"영상 기획서"}　/　기본 20초</b><h1>${esc(q.question)}</h1><p>${esc(q.story?.fact)}</p>${credit(q)}${q.ready?'<a class="primary" href="'+makeUrl(q)+'">이 소재로 영상 만들기</a><button class="origin" id="samplePlan">▶ 영상 미리보기</button> <a class="origin" href="#chooseVideos">여러 편 선택하기 ↓</a>':'현재 자료로는 제작할 수 없습니다.'}</div></section>
- <div id="detailTools">${desk?.tools(q)||""}</div><div hidden id="inlinePlan"></div>${choices(q)}${script(q)}<p>${esc(category.name)}　·　GenRank 질문 점수 ${q.score??'–'}점　·　수집 ${measured} KST</p><span class="credit">데이터 출처: ${questionSource(q)}</span> · ${categorySource(category.id)}<p class="legend">이름을 누르면 관련 소재가 열립니다. 브랜드 원문이 확인되지 않은 대상은 모델별 질문 원문을 이용하세요.</p>
+ <div id="detailTools">${desk?.tools(q)||""}</div><div hidden id="inlinePlan"></div>${choices(q)}${script(q)}<p>${esc(category.name)}　·　GenRank 질문 점수 ${q.score??'–'}점　·　수집 ${measured} KST</p><span class="credit">데이터 출처: ${questionSource(q)}</span> · ${categorySource(category.id)}<p class="legend">이름을 누르면 관련 소재가 열립니다. 브랜드 원문이 확인되지 않은 대상은 해당 질문 원문을 이용하세요.</p>
  <div class="detail"><div><h2>AI별 추천 TOP 3</h2><div class="models">${q.rows.map((r,i)=>`<section class="panel"><h3><i class="m${i}">${['✳','✦','◎','G','N','N'][i]}</i>${esc(r.name)}</h3>${r.answers.map(a=>`<div class="answer"><b>${a.rank}</b>${brand(a,q)}</div>`).join('')}<small>출처: ${questionSource(q)}</small></section>`).join('')}</div></div>
  <aside class="panel"><h2>종합 순위</h2><p><span class="credit">데이터 출처: ${questionSource(q)}</span> · AI Arena 자체 집계</p>
  ${top.map(t=>`<div class="answer"><b>${top.filter(v=>v.place===t.place).length>1?'공동 ':''}${t.place}위</b>${brand(t,q)}<strong>${t.score}점</strong></div>`).join('')}

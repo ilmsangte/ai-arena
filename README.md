@@ -20,6 +20,18 @@
 
 [GenRank 영화 질문 원문](https://www.genrank.com/ko-kr/q/film-hollywood-best-general-2) · [두 편 선택](https://ai-arena-genrank.vercel.app/questions/film-hollywood-best-general-2?kind=wiki#chooseVideos) → 랭킹 대결과 위키 비교 선택 → 기본값으로 미리보기 → 생성 → 개별 MP4 또는 제목·캡션 포함 ZIP 저장
 
+**프레스티지 한 사례로 저장까지 확인하기** · [현재 화면 재현 코드](path-test.cjs) · [공개 MP4](https://ai-arena-genrank.vercel.app/media/proof/wiki.mp4)
+
+| 실제 화면 | 이어서 할 일 | 구현 |
+|---|---|---|
+| [조회 1위·추천 5위와 제작 버튼](docs/path-story.jpg) | 한 편이면 [바로 영상 만들기](https://ai-arena-genrank.vercel.app/?page=make&slug=film-hollywood-best-general-2&kind=wiki)를 누릅니다. | [ui.js](ui.js) showcase, makeUrl |
+| [두 편 선택](docs/path-selection.jpg) | [여러 편 선택](https://ai-arena-genrank.vercel.app/questions/film-hollywood-best-general-2?kind=wiki#chooseVideos)에서 AI 랭킹 대결과 위키 비교를 체크합니다. | [batch.js](batch.js) selection |
+| [편집과 재생](docs/path-editor.jpg) | 기본값이나 저장한 설정으로 미리보고 영상 생성을 누릅니다. | [app.js](app.js) init, render |
+| [완료와 MP4 저장](docs/path-save.jpg) · [게시 문구 저장](docs/path-text.jpg) | 단일 제작에서는 MP4와 제목·캡션 TXT를 각각 저장합니다. | [editor.js](editor.js) publish |
+| [두 편 완료와 ZIP 저장](docs/path-zip.jpg) | 개별 MP4 또는 영상·캡션·목록·출처를 담은 완성본 ZIP을 받습니다. | [batch.js](batch.js) batch · [pack.js](pack.js) contentPack |
+
+[초기 HTML 대조 코드](source-audit.cjs) · [영화 질문](https://ai-arena-genrank.vercel.app/questions/film-hollywood-best-general-2) → [GenRank 질문](https://www.genrank.com/ko-kr/q/film-hollywood-best-general-2) · [콘텐츠 분야](https://ai-arena-genrank.vercel.app/categories/content) → [GenRank 분야](https://www.genrank.com/ko-kr/c/content) · [Kindle Paperwhite](https://ai-arena-genrank.vercel.app/brands/8886ec21-c2c2-495c-b0bb-cb2b37e35640) → [GenRank 브랜드](https://www.genrank.com/ko-kr/e/kindle-paperwhite-2). 브랜드 주소를 확인하지 못한 경우 답변 옆의 질문 원문에서 확인할 수 있습니다.
+
 **오류가 발생하면** [실제 화면과 복구 방법](docs/ERROR-HANDLING.md) · [테스트 상황별 재현 화면](https://ai-arena-genrank.vercel.app/verification/errors)
 
 | 조건 | 화면 안내 및 다음 행동 | 코드와 캡처 |
